@@ -1,0 +1,158 @@
+<UserControl x:Class="HotelNoSQL.Desktop.Views.D16SaoLuuView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:HotelNoSQL.Desktop.Controls">
+    <UserControl.Resources>
+        <Style x:Key="NhanDong" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource MauChinhDam}" />
+            <Setter Property="Margin" Value="0,10,0,2" />
+        </Style>
+        <Style x:Key="GiaTriDong" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{StaticResource MauChu}" />
+        </Style>
+    </UserControl.Resources>
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="32,28,32,28">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <ctl:PageHeader Title="Sao lưu và phục hồi dữ liệu" Subtitle="Sao lưu cơ sở dữ liệu ra tệp .bak và phục hồi từ bản sao lưu đã chọn. Phục hồi ghi đè dữ liệu hiện tại nên có kiểm tra và xác nhận nhiều bước." />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Bottom" HorizontalAlignment="Right">
+                        
+                        <Button Content="Tải lại" ToolTip="Lấy lại dữ liệu mới nhất từ máy chủ (để thấy thay đổi do người khác vừa làm). Không sửa hay xóa dữ liệu." Command="{Binding TaiLaiCommand}" Style="{StaticResource OutlineButtonStyle}" Margin="0,6,0,0" />
+                    </StackPanel>
+                </Grid>
+
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Nơi lưu bản sao lưu" Style="{StaticResource CardTitleStyle}" />
+                        <Grid Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Text="{Binding ThuMucLuu, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,10,0" ToolTip="Dán hoặc gõ đường dẫn thư mục, ví dụ D:\Sao luu HotelNoSQL. Để trống để dùng thư mục mặc định." />
+                            <Button Grid.Column="1" Content="Chọn thư mục..." Command="{Binding ChonThuMucCommand}" Style="{StaticResource OutlineButtonStyle}" />
+                            <Button Grid.Column="2" Content="Dùng mặc định" Command="{Binding DungMacDinhCommand}" Style="{StaticResource GhostButtonStyle}" Margin="0" />
+                        </Grid>
+                        <TextBlock Text="{Binding GoiYThuMuc}" Margin="0,7,0,0" Style="{StaticResource HintTextStyle}" />
+                        <StackPanel Margin="0,16,0,0" Orientation="Horizontal">
+                            <Button Content="Sao lưu ngay" Style="{StaticResource AccentButtonStyle}" MinWidth="150" Command="{Binding SaoLuuNgayCommand}" IsEnabled="{Binding DangSaoLuu, Converter={StaticResource InverseBooleanConverter}}" />
+                            <Button Content="Kiểm tra file..." Style="{StaticResource OutlineButtonStyle}" Command="{Binding KiemTraFileCommand}" ToolTip="Kiểm tra một file .bak có toàn vẹn không (không đụng vào dữ liệu đang chạy)." />
+                            <Button Content="Phục hồi từ file..." Style="{StaticResource OutlineButtonStyle}" Command="{Binding PhucHoiTuFileCommand}" Margin="0" />
+                        </StackPanel>
+                        <ctl:NoticeBar Text="{Binding KetQua}" IsError="{Binding KetQuaLaLoi}" Margin="0,14,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Lịch sử sao lưu / kiểm tra / phục hồi" Style="{StaticResource CardTitleStyle}" TextWrapping="Wrap" />
+                        <DataGrid Margin="0,14,0,0" AutoGenerateColumns="False" IsReadOnly="True" ItemsSource="{Binding LichSu}" MaxHeight="420" MinHeight="160"
+                                  HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="Thao tác nhanh" Width="225">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button Content="Phục hồi" Padding="9,4" MinHeight="30" FontSize="12"
+                                                        Command="{Binding DataContext.PhucHoiCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource OutlineButtonStyle}">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                            <Style.Triggers><DataTrigger Binding="{Binding LaBanSaoLuuDungDuoc}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                                <Button Content="Kiểm tra" Padding="9,4" MinHeight="30" FontSize="12"
+                                                        Command="{Binding DataContext.KiemTraCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource OutlineButtonStyle}">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                            <Style.Triggers><DataTrigger Binding="{Binding LaBanSaoLuuDungDuoc}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                                <Button Content="Mở" Style="{StaticResource GhostButtonStyle}" Padding="9,4" MinHeight="30" FontSize="12" Margin="0"
+                                                        Command="{Binding DataContext.MoViTriCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Thời gian" Width="140" Binding="{Binding ThoiGianThucHien, StringFormat=dd/MM/yyyy HH:mm}" />
+                                <DataGridTextColumn Header="Thao tác" Width="90" Binding="{Binding LoaiHienThi}" />
+                                <DataGridTemplateColumn Header="Kết quả" Width="105">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding KetQuaHienThi}" FontWeight="Bold" VerticalAlignment="Center" Margin="6,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{StaticResource MauThanhCong}" />
+                                                        <Style.Triggers><DataTrigger Binding="{Binding KetQua}" Value="THAT_BAI"><Setter Property="Foreground" Value="{StaticResource MauNguyHiem}" /></DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Nguồn" Width="95" Binding="{Binding NguonHienThi}" />
+                                <DataGridTemplateColumn Header="Người làm" Width="170">
+                                    <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding NguoiLamHienThi}" TextWrapping="Wrap" Margin="6,4" VerticalAlignment="Center" ToolTip="{Binding NguoiLamHienThi}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="CSDL" Width="160" Binding="{Binding TenCSDL}" />
+                                <DataGridTextColumn Header="Dung lượng" Width="100" Binding="{Binding KichThuocHienThi}" />
+                                <DataGridTextColumn Header="Kiểm tra" Width="140" Binding="{Binding KiemTraHienThi}" />
+                                <DataGridTextColumn Header="Tình trạng file" Width="115" Binding="{Binding TinhTrangFile}" />
+                                <DataGridTemplateColumn Header="File" Width="240">
+                                    <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding DuongDanFile}" TextWrapping="Wrap" FontSize="12" Margin="6,4" VerticalAlignment="Center" ToolTip="{Binding DuongDanFile}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Chi tiết" Width="300">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate><TextBlock Text="{Binding ChiTietHienThi}" TextWrapping="Wrap" FontSize="12" Margin="4,2" ToolTip="{Binding ChiTietHienThi}" /></DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Background="#99123328">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers><DataTrigger Binding="{Binding DangPhucHoi}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                </Style>
+            </Border.Style>
+            <Border Width="640" Style="{StaticResource CardStyle}" Padding="24" HorizontalAlignment="Center" VerticalAlignment="Center" MaxHeight="720">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="Phục hồi dữ liệu - thao tác nguy hiểm" FontSize="20" FontWeight="Bold" Foreground="{StaticResource MauNguyHiem}" />
+                        <TextBlock Text="{Binding XemTruocTieuDe}" FontWeight="SemiBold" Margin="0,6,0,0" />
+                        <TextBlock Text="{Binding XemTruocChiTiet}" Style="{StaticResource GiaTriDong}" Margin="0,8,0,0" />
+                        <TextBlock Text="{Binding XemTruocCanhBao}" Foreground="{StaticResource MauNguyHiem}" TextWrapping="Wrap" FontSize="12.5" Margin="0,10,0,0" />
+                        <TextBlock Text="Lý do phục hồi (bắt buộc, ghi vào lịch sử)" Style="{StaticResource NhanDong}" />
+                        <TextBox Text="{Binding LyDoPhucHoi, UpdateSourceTrigger=PropertyChanged}" MaxLength="255" />
+                        <TextBlock Style="{StaticResource NhanDong}"><Run Text="Gõ lại tên CSDL để xác nhận: " /><Run Text="{Binding XemTruoc.TenCSDL, Mode=OneWay}" FontWeight="Bold" /></TextBlock>
+                        <TextBox Text="{Binding XacNhanTenCsdl, UpdateSourceTrigger=PropertyChanged}" />
+                        <CheckBox Margin="0,12,0,0" IsChecked="{Binding BoQuaBanAnToan}" Visibility="{Binding CanBoQuaBanAnToan, Converter={StaticResource BoolToVis}}"
+                                  Content="Tôi chấp nhận phục hồi dù KHÔNG tạo được bản sao lưu an toàn của dữ liệu hiện tại" />
+                        <ctl:NoticeBar Text="{Binding KetQua}" IsError="{Binding KetQuaLaLoi}" Margin="0,12,0,0" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                            <Button Content="Hủy" Command="{Binding HuyPhucHoiCommand}" Style="{StaticResource OutlineButtonStyle}" MinWidth="100" />
+                            <Button Content="Phục hồi" Command="{Binding XacNhanPhucHoiCommand}" Style="{StaticResource DangerButtonStyle}" MinWidth="140" Margin="0" IsEnabled="{Binding DuDieuKienPhucHoi}" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>

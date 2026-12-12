@@ -1,0 +1,109 @@
+<UserControl x:Class="HotelNoSQL.Desktop.Views.D26NhatKyCaTabView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:HotelNoSQL.Desktop.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,6,0">
+            <!-- Thống kê -->
+            <Border Style="{StaticResource CardStyle}" Padding="18,12" Margin="0,0,0,10">
+                <StackPanel>
+                    <TextBlock Text="Thống kê trong khoảng ngày đang lọc" Style="{StaticResource SubTitleStyle}" />
+                    <UniformGrid Rows="1" Margin="0,6,0,0" HorizontalAlignment="Left" Width="560" AutomationProperties.AutomationId="NhatKyCaThongKe">
+                        <StackPanel><TextBlock Text="Ca sáng" Style="{StaticResource HintTextStyle}" /><TextBlock Text="{Binding SoCaSang}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource MauChinhDam}" AutomationProperties.AutomationId="NhatKyCaSoSang" /></StackPanel>
+                        <StackPanel><TextBlock Text="Ca chiều" Style="{StaticResource HintTextStyle}" /><TextBlock Text="{Binding SoCaChieu}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource MauChinhDam}" /></StackPanel>
+                        <StackPanel><TextBlock Text="Ca đêm" Style="{StaticResource HintTextStyle}" /><TextBlock Text="{Binding SoCaDem}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource MauChinhDam}" /></StackPanel>
+                        <StackPanel><TextBlock Text="Sự cố chưa xử lý" Style="{StaticResource HintTextStyle}" /><TextBlock Text="{Binding SuCoChuaXuLy}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource MauCanhBao}" AutomationProperties.AutomationId="NhatKyCaChuaXuLy" /></StackPanel>
+                        <StackPanel><TextBlock Text="Tổng sự cố" Style="{StaticResource HintTextStyle}" /><TextBlock Text="{Binding TongSuCo}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource MauChinhDam}" AutomationProperties.AutomationId="NhatKyCaTongSuCo" /></StackPanel>
+                    </UniformGrid>
+                    <TextBlock Text="{Binding ThongBaoThongKe}" Style="{StaticResource HintTextStyle}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Lọc -->
+            <Border Style="{StaticResource CardStyle}" Padding="18,12" Margin="0,0,0,10">
+                <WrapPanel>
+                    <HeaderedContentControl Header="Từ ngày" Width="140" Margin="0,0,10,4"><DatePicker SelectedDate="{Binding TuNgay}" AutomationProperties.AutomationId="NhatKyCaLoc_Tu" /></HeaderedContentControl>
+                    <HeaderedContentControl Header="Đến ngày" Width="140" Margin="0,0,10,4"><DatePicker SelectedDate="{Binding DenNgay}" AutomationProperties.AutomationId="NhatKyCaLoc_Den" /></HeaderedContentControl>
+                    <HeaderedContentControl Header="Ca" Width="130" Margin="0,0,10,4">
+                        <ComboBox ItemsSource="{Binding CacCaLoc}" DisplayMemberPath="Ten" SelectedValuePath="Ma" SelectedValue="{Binding CaLoc}" AutomationProperties.AutomationId="NhatKyCaLoc_Ca" />
+                    </HeaderedContentControl>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,4">
+                        <Button Content="Lọc" Command="{Binding LocCommand}" IsDefault="True" MinWidth="70" AutomationProperties.AutomationId="NhatKyCaLoc" />
+                        <Button Content="Làm mới" Command="{Binding LamMoiCommand}" Style="{StaticResource OutlineButtonStyle}" Margin="0" AutomationProperties.AutomationId="NhatKyCaLamMoi" />
+                    </StackPanel>
+                </WrapPanel>
+            </Border>
+
+            <ctl:NoticeBar Text="{Binding ThongBao}" IsError="{Binding ThongBaoLaLoi}" Margin="0,0,0,8" />
+
+            <!-- Danh sách -->
+            <Border Style="{StaticResource CardStyle}" Padding="0" Margin="0,0,0,6">
+                <Grid>
+                    <DataGrid ItemsSource="{Binding Dong}" SelectedItem="{Binding Chon, Mode=TwoWay}" SelectionMode="Single" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                              HeadersVisibility="Column" GridLinesVisibility="Horizontal" MinHeight="120" MaxHeight="280" AutomationProperties.AutomationId="NhatKyCaBang" AutomationProperties.Name="Danh sách nhật ký ca">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Ngày" Width="95" Binding="{Binding Ngay}" />
+                            <DataGridTextColumn Header="Ca" Width="70" Binding="{Binding Ca}" />
+                            <DataGridTextColumn Header="Người ghi" Width="110" Binding="{Binding TacGia}" />
+                            <DataGridTemplateColumn Header="Tóm tắt" Width="*" MinWidth="200">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate><TextBlock Text="{Binding TomTatNgan}" ToolTip="{Binding Dto.Summary}" TextTrimming="CharacterEllipsis" Margin="6,3" VerticalAlignment="Center" /></DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Sự cố" Width="150" Binding="{Binding SuCo}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Text="Không có nhật ký ca nào trong khoảng đã chọn." Style="{StaticResource HintTextStyle}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Visibility="{Binding KhongCoDong, Converter={StaticResource BoolToVis}}" />
+                </Grid>
+            </Border>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,10">
+                <TextBlock Text="{Binding TomTatTrang}" Style="{StaticResource HintTextStyle}" VerticalAlignment="Center" Margin="0,0,12,0" AutomationProperties.AutomationId="NhatKyCaTomTat" />
+                <Button Content="‹ Trước" Command="{Binding TrangTruocCommand}" IsEnabled="{Binding CoTheTrangTruoc}" Style="{StaticResource OutlineButtonStyle}" AutomationProperties.AutomationId="NhatKyCaTrangTruoc" />
+                <Button Content="Sau ›" Command="{Binding TrangSauCommand}" IsEnabled="{Binding CoTheTrangSau}" Style="{StaticResource OutlineButtonStyle}" Margin="0" AutomationProperties.AutomationId="NhatKyCaTrangSau" />
+            </StackPanel>
+
+            <!-- Form -->
+            <Border Style="{StaticResource CardStyle}" Padding="18,14" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="{Binding TieuDeForm}" Style="{StaticResource CardTitleStyle}" AutomationProperties.AutomationId="NhatKyCaTieuDeForm" />
+                    <WrapPanel Margin="0,8,0,0">
+                        <HeaderedContentControl Header="Ngày" Width="150" Margin="0,0,10,8"><DatePicker SelectedDate="{Binding Ngay}" AutomationProperties.AutomationId="NhatKyCaForm_Ngay" /></HeaderedContentControl>
+                        <HeaderedContentControl Header="Ca" Width="130" Margin="0,0,10,8">
+                            <ComboBox ItemsSource="{Binding CacCa}" DisplayMemberPath="Ten" SelectedValuePath="Ma" SelectedValue="{Binding Ca}" AutomationProperties.AutomationId="NhatKyCaForm_Ca" />
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Header="Người ghi (tự gán theo tài khoản)" Width="220" Margin="0,0,10,8" Visibility="{Binding CoTacGia, Converter={StaticResource BoolToVis}}">
+                            <TextBox Text="{Binding TacGia, Mode=OneWay}" IsReadOnly="True" AutomationProperties.AutomationId="NhatKyCaForm_TacGia" />
+                        </HeaderedContentControl>
+                    </WrapPanel>
+                    <HeaderedContentControl Header="Tóm tắt ca">
+                        <TextBox Text="{Binding TomTat, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" AcceptsReturn="True" MaxLength="2000" MinHeight="60" MaxHeight="120" VerticalScrollBarVisibility="Auto" AutomationProperties.AutomationId="NhatKyCaForm_TomTat" />
+                    </HeaderedContentControl>
+                    <HeaderedContentControl Header="Ghi chú bàn giao" Margin="0,8,0,0">
+                        <TextBox Text="{Binding GhiChuBanGiao, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="48" MaxHeight="100" VerticalScrollBarVisibility="Auto" AutomationProperties.AutomationId="NhatKyCaForm_BanGiao" />
+                    </HeaderedContentControl>
+
+                    <TextBlock Text="Sự cố trong ca" Style="{StaticResource SubTitleStyle}" Margin="0,12,0,4" />
+                    <DataGrid ItemsSource="{Binding SuCo}" SelectedItem="{Binding SuCoChon, Mode=TwoWay}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" SelectionMode="Single"
+                              HeadersVisibility="Column" GridLinesVisibility="Horizontal" MaxHeight="190" AutomationProperties.AutomationId="NhatKyCaForm_SuCo" AutomationProperties.Name="Bảng sự cố">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Phòng" Width="90" Binding="{Binding Phong, UpdateSourceTrigger=PropertyChanged}" />
+                            <DataGridTextColumn Header="Mô tả sự cố" Width="*" MinWidth="220" Binding="{Binding MoTa, UpdateSourceTrigger=PropertyChanged}" />
+                            <DataGridCheckBoxColumn Header="Đã xử lý" Width="80" Binding="{Binding DaXuLy, UpdateSourceTrigger=PropertyChanged}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Content="Thêm sự cố" Command="{Binding ThemSuCoCommand}" Style="{StaticResource OutlineButtonStyle}" AutomationProperties.AutomationId="NhatKyCaThemSuCo" />
+                        <Button Content="Xóa sự cố đã chọn" Command="{Binding XoaSuCoCommand}" Style="{StaticResource DangerOutlineButtonStyle}" Margin="0" AutomationProperties.AutomationId="NhatKyCaXoaSuCo" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <Button Content="Lưu" Command="{Binding LuuCommand}" MinWidth="80" AutomationProperties.AutomationId="NhatKyCaLuu" />
+                        <Button Content="Thêm mới" Command="{Binding ThemMoiCommand}" Style="{StaticResource OutlineButtonStyle}" AutomationProperties.AutomationId="NhatKyCaThemMoi" />
+                        <Button Content="Xóa ca này" Command="{Binding XoaCommand}" Style="{StaticResource DangerOutlineButtonStyle}" Margin="0" IsEnabled="{Binding CoTheXoa}" AutomationProperties.AutomationId="NhatKyCaXoa" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,132 @@
+<UserControl x:Class="HotelNoSQL.Desktop.Views.D26DanhGiaTabView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:HotelNoSQL.Desktop.Controls">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Thống kê (làm mới sau mỗi thao tác) -->
+        <Border Grid.Row="0" Style="{StaticResource CardStyle}" Padding="18,12" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="Thống kê (chỉ tính đánh giá đang hiển thị)" Style="{StaticResource SubTitleStyle}" />
+                <ItemsControl ItemsSource="{Binding ThongKe}" Focusable="False" Margin="0,6,0,0" AutomationProperties.AutomationId="DanhGiaThongKe">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,0,28,4" MinWidth="130">
+                                <TextBlock Text="{Binding LoaiPhong}" Style="{StaticResource HintTextStyle}" />
+                                <TextBlock FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource MauChinhDam}"><Run Text="{Binding Diem, Mode=OneWay}" /><Run Text=" điểm" FontSize="12" FontWeight="Normal" /></TextBlock>
+                                <TextBlock Text="{Binding SoDanhGia, StringFormat={}{0} đánh giá}" Style="{StaticResource HintTextStyle}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding ThongBaoThongKe}" Style="{StaticResource HintTextStyle}" Margin="0,4,0,0" />
+            </StackPanel>
+        </Border>
+
+        <!-- Bộ lọc -->
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Padding="18,12" Margin="0,0,0,10">
+            <WrapPanel>
+                <HeaderedContentControl Header="Loại phòng" Width="190" Margin="0,0,10,4">
+                    <ComboBox ItemsSource="{Binding CacLoai}" DisplayMemberPath="Ten" SelectedValuePath="Ma" SelectedValue="{Binding MaLoaiLoc}" AutomationProperties.AutomationId="DanhGiaLoc_Loai" />
+                </HeaderedContentControl>
+                <HeaderedContentControl Header="Trạng thái" Width="150" Margin="0,0,10,4">
+                    <ComboBox ItemsSource="{Binding CacTrangThai}" DisplayMemberPath="Ten" SelectedValuePath="Ma" SelectedValue="{Binding TrangThaiLoc}" AutomationProperties.AutomationId="DanhGiaLoc_TrangThai" />
+                </HeaderedContentControl>
+                <HeaderedContentControl Header="Số sao" Width="130" Margin="0,0,10,4">
+                    <ComboBox ItemsSource="{Binding CacMucSao}" DisplayMemberPath="Ten" SelectedValuePath="Ma" SelectedValue="{Binding SaoLoc}" AutomationProperties.AutomationId="DanhGiaLoc_Sao" />
+                </HeaderedContentControl>
+                <HeaderedContentControl Header="Sắp xếp" Width="150" Margin="0,0,10,4">
+                    <ComboBox ItemsSource="{Binding CacSapXep}" DisplayMemberPath="Ten" SelectedValuePath="Ma" SelectedValue="{Binding SapXep}" AutomationProperties.AutomationId="DanhGiaLoc_SapXep" />
+                </HeaderedContentControl>
+                <HeaderedContentControl Header="Tìm (nhận xét, tên khách)" Width="210" Margin="0,0,10,4">
+                    <TextBox Text="{Binding TuKhoa, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="DanhGiaLoc_TuKhoa" />
+                </HeaderedContentControl>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,4">
+                    <Button Content="Lọc" Command="{Binding LocCommand}" IsDefault="True" MinWidth="70" AutomationProperties.AutomationId="DanhGiaLoc" />
+                    <Button Content="Làm mới" Command="{Binding LamMoiCommand}" Style="{StaticResource OutlineButtonStyle}" Margin="0" AutomationProperties.AutomationId="DanhGiaLamMoi" />
+                </StackPanel>
+            </WrapPanel>
+        </Border>
+
+        <ctl:NoticeBar Grid.Row="2" Text="{Binding ThongBao}" IsError="{Binding ThongBaoLaLoi}" Margin="0,0,0,8" />
+
+        <!-- Hộp nhập lý do ẩn -->
+        <Border Grid.Row="3" Style="{StaticResource CardStyle}" Padding="18,12" Margin="0,0,0,10" Visibility="{Binding DangNhapLyDo, Converter={StaticResource BoolToVis}}">
+            <StackPanel>
+                <TextBlock Text="Ẩn đánh giá — nhập lý do (bắt buộc)" Style="{StaticResource SubTitleStyle}" />
+                <TextBox Text="{Binding LyDoAn, UpdateSourceTrigger=PropertyChanged}" Margin="0,6,0,8" MaxLength="300" AutomationProperties.AutomationId="DanhGiaLyDoAn" AutomationProperties.Name="Lý do ẩn đánh giá" />
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="Xác nhận ẩn" Command="{Binding XacNhanAnCommand}" Style="{StaticResource DangerButtonStyle}" AutomationProperties.AutomationId="DanhGiaXacNhanAn" />
+                    <Button Content="Hủy" Command="{Binding HuyAnCommand}" Style="{StaticResource OutlineButtonStyle}" Margin="0" AutomationProperties.AutomationId="DanhGiaHuyAn" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="4" Style="{StaticResource CardStyle}" Padding="0">
+            <Grid>
+                <DataGrid ItemsSource="{Binding Dong}" SelectedItem="{Binding Chon, Mode=TwoWay}" SelectionMode="Single" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                          HeadersVisibility="Column" GridLinesVisibility="Horizontal" AutomationProperties.AutomationId="DanhGiaBang" AutomationProperties.Name="Danh sách đánh giá">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Thời gian" Width="125" Binding="{Binding ThoiGian}" />
+                        <DataGridTextColumn Header="Khách" Width="130" Binding="{Binding Khach}" />
+                        <DataGridTextColumn Header="Loại phòng" Width="130" Binding="{Binding LoaiPhong}" />
+                        <DataGridTextColumn Header="Sao" Width="55" Binding="{Binding Sao}" />
+                        <DataGridTemplateColumn Header="Nhận xét" Width="*" MinWidth="200">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate><TextBlock Text="{Binding NhanXetNgan}" ToolTip="{Binding NhanXet}" TextTrimming="CharacterEllipsis" Margin="6,3" VerticalAlignment="Center" /></DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Trạng thái" Width="110">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding TrangThai}" FontWeight="SemiBold" Margin="6,3" VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{StaticResource MauThanhCong}" />
+                                                <Style.Triggers><DataTrigger Binding="{Binding DaAn}" Value="True"><Setter Property="Foreground" Value="{StaticResource MauCanhBao}" /></DataTrigger></Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Người ẩn · lý do" Width="170">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate><TextBlock Text="{Binding NguoiAn}" ToolTip="{Binding NguoiAn}" TextTrimming="CharacterEllipsis" FontSize="12" Margin="6,3" VerticalAlignment="Center" /></DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Dữ liệu" Width="62" Binding="{Binding Nguon}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock Text="Không có đánh giá nào khớp bộ lọc." Style="{StaticResource HintTextStyle}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Visibility="{Binding KhongCoDong, Converter={StaticResource BoolToVis}}" />
+                <TextBlock Text="Đang tải…" Style="{StaticResource HintTextStyle}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Visibility="{Binding DangTai, Converter={StaticResource BoolToVis}}" AutomationProperties.AutomationId="DanhGiaDangTai" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="5" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Ẩn" Command="{Binding AnCommand}" IsEnabled="{Binding CoTheAn}" Style="{StaticResource DangerOutlineButtonStyle}" AutomationProperties.AutomationId="DanhGiaAn" />
+                <Button Content="Hiện lại" Command="{Binding HienLaiCommand}" IsEnabled="{Binding CoTheHien}" Style="{StaticResource OutlineButtonStyle}" AutomationProperties.AutomationId="DanhGiaHien" />
+                <Button Content="Xóa" Command="{Binding XoaCommand}" IsEnabled="{Binding CoTheXoa}" Style="{StaticResource DangerOutlineButtonStyle}" AutomationProperties.AutomationId="DanhGiaXoa" />
+                <TextBlock Text="Chọn một dòng rồi bấm nút." Style="{StaticResource HintTextStyle}" VerticalAlignment="Center" Margin="6,0,0,0" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <TextBlock Text="{Binding TomTatTrang}" Style="{StaticResource HintTextStyle}" VerticalAlignment="Center" Margin="0,0,12,0" AutomationProperties.AutomationId="DanhGiaTomTat" />
+                <Button Content="‹ Trước" Command="{Binding TrangTruocCommand}" IsEnabled="{Binding CoTheTrangTruoc}" Style="{StaticResource OutlineButtonStyle}" AutomationProperties.AutomationId="DanhGiaTrangTruoc" />
+                <Button Content="Sau ›" Command="{Binding TrangSauCommand}" IsEnabled="{Binding CoTheTrangSau}" Style="{StaticResource OutlineButtonStyle}" Margin="0" AutomationProperties.AutomationId="DanhGiaTrangSau" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

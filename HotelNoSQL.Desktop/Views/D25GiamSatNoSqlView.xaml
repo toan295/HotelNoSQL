@@ -1,0 +1,168 @@
+<UserControl x:Class="HotelNoSQL.Desktop.Views.D25GiamSatNoSqlView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:HotelNoSQL.Desktop.Controls">
+    <UserControl.Resources>
+        <!-- Chữ + màu theo trạng thái: không chỉ dựa vào màu. -->
+        <Style x:Key="NhanTrangThaiStyle" TargetType="Border" BasedOn="{StaticResource ChipBaseStyle}">
+            <Setter Property="Background" Value="{StaticResource MauNenPhu}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding TrangThai}" Value="up"><Setter Property="Background" Value="{StaticResource MauThanhCongNhat}" /></DataTrigger>
+                <DataTrigger Binding="{Binding TrangThai}" Value="down"><Setter Property="Background" Value="{StaticResource MauLoiNhat}" /></DataTrigger>
+                <DataTrigger Binding="{Binding TrangThai}" Value="disabled"><Setter Property="Background" Value="{StaticResource MauNenPhu3}" /></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ChuTrangThaiStyle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{StaticResource MauChuPhu}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding TrangThai}" Value="up"><Setter Property="Foreground" Value="{StaticResource MauThanhCong}" /></DataTrigger>
+                <DataTrigger Binding="{Binding TrangThai}" Value="down"><Setter Property="Foreground" Value="{StaticResource MauNguyHiem}" /></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="TheVienStyle" TargetType="Border" BasedOn="{StaticResource CardStyle}">
+            <Setter Property="BorderBrush" Value="{StaticResource MauVien}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding TrangThai}" Value="up"><Setter Property="BorderBrush" Value="{StaticResource MauThanhCong}" /></DataTrigger>
+                <DataTrigger Binding="{Binding TrangThai}" Value="down"><Setter Property="BorderBrush" Value="{StaticResource MauNguyHiem}" /></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="SoLieuStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource MauChinhDam}" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,28,32,28">
+            <ctl:PageHeader Title="Giám sát NoSQL"
+                            Subtitle="Tình trạng 4 cơ sở dữ liệu NoSQL, chỉ mục tìm kiếm, phiếu đang giữ phòng và tài khoản bị khóa đăng nhập tạm. Dữ liệu NoSQL chỉ là lớp phụ: SQL Server vẫn là nguồn chính." />
+
+            <!-- Khu 1 -->
+            <Grid Margin="0,16,0,6">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Trạng thái các CSDL NoSQL" Style="{StaticResource SubTitleStyle}" />
+                    <TextBlock Text="{Binding LanLamMoiCuoi}" Style="{StaticResource HintTextStyle}" Margin="12,0,0,0" VerticalAlignment="Center" AutomationProperties.AutomationId="GiamSatLanLamMoi" />
+                    <TextBlock Text="· tự làm mới mỗi 10 giây" Style="{StaticResource HintTextStyle}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <TextBlock Text="Đang tải…" Style="{StaticResource HintTextStyle}" VerticalAlignment="Center" Margin="0,0,10,0"
+                               Visibility="{Binding DangTai, Converter={StaticResource BoolToVis}}" AutomationProperties.AutomationId="GiamSatDangTai" />
+                    <Button Content="Làm mới" Command="{Binding LamMoiCommand}" Style="{StaticResource OutlineButtonStyle}" Margin="0" AutomationProperties.AutomationId="GiamSatLamMoi" />
+                </StackPanel>
+            </Grid>
+            <ctl:NoticeBar Text="{Binding ThongBaoThe}" IsError="{Binding LoiThe}" Margin="0,0,0,8" />
+            <ItemsControl ItemsSource="{Binding CacThe}" Focusable="False" AutomationProperties.AutomationId="GiamSatCacThe">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource TheVienStyle}" Margin="0,0,12,0" Padding="16,14">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Ten}" Style="{StaticResource CardTitleStyle}" />
+                                <Border Style="{StaticResource NhanTrangThaiStyle}" Margin="0,8,0,0">
+                                    <TextBlock Text="{Binding NhanTrangThai}" Style="{StaticResource ChuTrangThaiStyle}"  />
+                                </Border>
+                                <TextBlock Margin="0,10,0,0" Style="{StaticResource HintTextStyle}"><Run Text="Độ trễ: " /><Run Text="{Binding DoTre, Mode=OneWay}" FontWeight="SemiBold" /></TextBlock>
+                                <TextBlock Text="{Binding ChiTiet}" Style="{StaticResource HintTextStyle}" TextTrimming="CharacterEllipsis" MaxHeight="34" ToolTip="{Binding ChiTiet}" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Khu 2 -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Chỉ mục tìm kiếm (Elasticsearch)" Style="{StaticResource CardTitleStyle}" />
+                            <TextBlock Text="{Binding EsTrangThai, StringFormat=Trạng thái: {0}}" Style="{StaticResource HintTextStyle}" Margin="0,2,0,0" AutomationProperties.AutomationId="GiamSatEsTrangThai" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Đang đánh chỉ mục…" Style="{StaticResource HintTextStyle}" VerticalAlignment="Center" Margin="0,0,10,0"
+                                       Visibility="{Binding DangDanhChiMuc, Converter={StaticResource BoolToVis}}" />
+                            <Button Content="Đánh chỉ mục lại toàn bộ" Command="{Binding DanhChiMucLaiCommand}" Margin="0" Padding="14,6"
+                                    IsEnabled="{Binding DangDanhChiMuc, Converter={StaticResource InverseBooleanConverter}}"
+                                    Visibility="{Binding CoQuyenQuanTri, Converter={StaticResource BoolToVis}}" AutomationProperties.AutomationId="GiamSatReindex" />
+                        </StackPanel>
+                    </Grid>
+                    <UniformGrid Rows="1" Margin="0,12,0,0">
+                        <StackPanel><TextBlock Text="Dòng chờ đồng bộ" Style="{StaticResource HintTextStyle}" /><TextBlock Text="{Binding EsOutboxChoXuLy}" Style="{StaticResource SoLieuStyle}" AutomationProperties.AutomationId="GiamSatOutboxCho" /></StackPanel>
+                        <StackPanel><TextBlock Text="Dòng lỗi (≥ 10 lần)" Style="{StaticResource HintTextStyle}" /><TextBlock Text="{Binding EsOutboxLoi}" Style="{StaticResource SoLieuStyle}" /></StackPanel>
+                        <StackPanel><TextBlock Text="Xử lý lần cuối" Style="{StaticResource HintTextStyle}" /><TextBlock Text="{Binding EsXuLyCuoi}" FontSize="14" FontWeight="SemiBold" Margin="0,5,0,0" /></StackPanel>
+                        <StackPanel><TextBlock Text="Khách trong chỉ mục" Style="{StaticResource HintTextStyle}" /><TextBlock Text="{Binding EsSoKhach}" Style="{StaticResource SoLieuStyle}" /></StackPanel>
+                        <StackPanel><TextBlock Text="Loại phòng trong chỉ mục" Style="{StaticResource HintTextStyle}" /><TextBlock Text="{Binding EsSoLoaiPhong}" Style="{StaticResource SoLieuStyle}" /></StackPanel>
+                    </UniformGrid>
+                    <ctl:NoticeBar Text="{Binding ThongBaoEs}" IsError="{Binding LoiEs}" Margin="0,10,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- Khu 3 -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Text="Phiếu đang giữ phòng (Redis)" Style="{StaticResource CardTitleStyle}" />
+                    <TextBlock Style="{StaticResource HintTextStyle}" Margin="0,2,0,8">
+                        <Run Text="{Binding RedisTrangThai, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" · phiếu chưa đặt cọc tự hủy khi hết hạn giữ phòng · số khóa cache tồn phòng: " /><Run Text="{Binding RedisSoKhoaTonPhong, Mode=OneWay}" FontWeight="SemiBold" />
+                    </TextBlock>
+                    <ctl:NoticeBar Text="{Binding ThongBaoGiuPhong}" IsError="{Binding LoiGiuPhong}" Margin="0,0,0,8" />
+                    <DataGrid ItemsSource="{Binding PhieuDangGiu}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" MaxHeight="260"
+                              HeadersVisibility="Column" GridLinesVisibility="Horizontal" AutomationProperties.AutomationId="GiamSatGiuPhong">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Mã phiếu đặt" Width="190" Binding="{Binding MaPhieuDat}" />
+                            <DataGridTextColumn Header="Khách" Width="120" Binding="{Binding Khach}" />
+                            <DataGridTextColumn Header="Hết hạn lúc" Width="170" Binding="{Binding HetHanLuc}" />
+                            <DataGridTemplateColumn Header="Còn lại" Width="*" MinWidth="200">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding ConLai}" FontWeight="SemiBold" Margin="6,0" VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{StaticResource MauChinhDam}" />
+                                                    <Style.Triggers><DataTrigger Binding="{Binding DaHet}" Value="True"><Setter Property="Foreground" Value="{StaticResource MauCanhBao}" /></DataTrigger></Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Text="Hiện không có phiếu nào đang giữ phòng." Style="{StaticResource HintTextStyle}" Margin="0,8,0,0"
+                               Visibility="{Binding KhongCoPhieuGiu, Converter={StaticResource BoolToVis}}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Khu 4 -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Text="Tài khoản bị khóa đăng nhập tạm" Style="{StaticResource CardTitleStyle}" />
+                    <TextBlock Text="Đăng nhập sai quá số lần cho phép thì bị khóa tạm vài phút (Redis). Khác với khóa vĩnh viễn trong SQL do quản trị mở ở màn Phân quyền." Style="{StaticResource HintTextStyle}" Margin="0,2,0,8" />
+                    <ctl:NoticeBar Text="{Binding ThongBaoKhoa}" IsError="{Binding LoiKhoa}" Margin="0,0,0,8" />
+                    <DataGrid ItemsSource="{Binding TaiKhoanBiKhoa}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" MaxHeight="260"
+                              HeadersVisibility="Column" GridLinesVisibility="Horizontal" AutomationProperties.AutomationId="GiamSatKhoaDangNhap">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Tên đăng nhập" Width="170" Binding="{Binding User}" />
+                            <DataGridTextColumn Header="Số lần sai" Width="100" Binding="{Binding Fails}" />
+                            <DataGridTextColumn Header="Trạng thái" Width="160" Binding="{Binding TrangThai}" />
+                            <DataGridTextColumn Header="Còn lại" Width="120" Binding="{Binding ConLai}" />
+                            <DataGridTemplateColumn Header="" Width="*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="Mở khóa" Style="{StaticResource SmallButtonStyle}" HorizontalAlignment="Left" Margin="6,2"
+                                                Command="{Binding DataContext.MoKhoaCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                Visibility="{Binding DataContext.CoQuyenQuanTri, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Text="Không có tài khoản nào đang bị đếm lần đăng nhập sai." Style="{StaticResource HintTextStyle}" Margin="0,8,0,0"
+                               Visibility="{Binding KhongCoKhoa, Converter={StaticResource BoolToVis}}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
