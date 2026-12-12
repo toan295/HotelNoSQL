@@ -1,0 +1,38 @@
+{
+  "timestamp": "2026-12-10T16:13:08+07:00",
+  "faq": "FAQ-MC-14F886",
+  "bucket": "holds:expiry:mc-14f886",
+  "unix_answer": 1796893949,
+  "redis_fixture": "mc-14f886",
+  "members": [
+    "BK20261225-0001",
+    "BK20261229-0001"
+  ],
+  "screens": {
+    "MC-01_CLI": "ok",
+    "MC-02_CLI": "ok",
+    "MC-03_CLI": "ok",
+    "MC-04_Tables_CLI": "ok",
+    "MC-04_Keys_CLI": "ok",
+    "MC-04_Keyspace_CLI": "ok",
+    "MC-05_CLI": "ok",
+    "Q-01_02_CLI": "ok",
+    "Q-03_05_CLI": "ok",
+    "Q-06_CLI": "ok",
+    "Q-07_CLI": "ok",
+    "Q-08_CLI": "ok",
+    "Q-09_P102_CLI": "ok",
+    "Q-10_Sau_Reindex_CLI": "ok",
+    "Q-11_12_CLI": "ok",
+    "Q-13_14_CLI": "ok",
+    "Q-15_Den_Han_CLI": "ok",
+    "Q-16_CLI": "ok",
+    "Q-17_18_CLI": "ok",
+    "Q-21_CLI": "ok",
+    "DE-06_CLI": "ok",
+    "DE-09_CLI": "ok",
+    "DE-11_CLI": "ok",
+    "TC_Auto_VSTest_Logs": "ok",
+    "MC-02_Validator_CLI": "ok"
+  }
+}

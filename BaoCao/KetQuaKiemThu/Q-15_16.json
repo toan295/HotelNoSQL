@@ -1,0 +1,37 @@
+{
+  "time": "2026-12-10T15:24:10+07:00",
+  "items": [
+    {
+      "code": "Q-15",
+      "tool": "redis-cli",
+      "query": "ZRANGEBYSCORE holds:expiry -inf 1796890970 LIMIT 0 200",
+      "data": "(rỗng)"
+    },
+    {
+      "code": "Q-16",
+      "tool": "API + redis-cli",
+      "query": "GET /api/v1/room-types/availability?checkin=2026-12-21&checkout=2026-12-22&guests=2 (2 lần)\nSCAN 0 MATCH avail:* COUNT 250\nGET avail:20261221:20261222:2  [chọn trường hiển thị]\nTTL avail:20261221:20261222:2",
+      "data": {
+        "HTTP": [
+          200,
+          200
+        ],
+        "X-Cache": [
+          "MISS",
+          "HIT"
+        ],
+        "invalid_date_HTTP": 400,
+        "TYPE": "string",
+        "TTL": "59",
+        "JSON_length": "721",
+        "GET": [
+          {},
+          {},
+          {},
+          {}
+        ],
+        "SCAN": "0\navail:20261221:20261222:2"
+      }
+    }
+  ]
+}

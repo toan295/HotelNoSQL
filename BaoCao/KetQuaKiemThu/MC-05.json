@@ -1,0 +1,51 @@
+{
+  "time": "2026-12-10T15:24:01+07:00",
+  "items": [
+    {
+      "code": "MC-05",
+      "tool": "Elasticsearch HTTP",
+      "query": "GET /_cat/indices?format=json&h=health,index,docs.count",
+      "data": {
+        "HTTP": 200,
+        "result": [
+          {
+            "health": "green",
+            "index": "guests_idx",
+            "docs.count": "0"
+          },
+          {
+            "health": "green",
+            "index": "roomtypes_idx",
+            "docs.count": "0"
+          }
+        ]
+      }
+    },
+    {
+      "code": "MAPPING",
+      "tool": "Elasticsearch HTTP",
+      "query": "GET /roomtypes_idx/_mapping",
+      "data": {
+        "HTTP": 200,
+        "result": {
+          "amenities": "keyword",
+          "capacity": "integer",
+          "description": "text",
+          "kind": "keyword",
+          "name": "text",
+          "pricePerNight": "long",
+          "refId": "keyword"
+        }
+      }
+    },
+    {
+      "code": "ELASTIC",
+      "tool": "Elasticsearch HTTP",
+      "query": "GET /",
+      "data": {
+        "HTTP": 200,
+        "result": "8.15.3"
+      }
+    }
+  ]
+}

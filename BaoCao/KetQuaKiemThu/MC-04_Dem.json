@@ -1,0 +1,17 @@
+{
+  "time": "2026-12-10T15:28:22+07:00",
+  "items": [
+    {
+      "code": "CASSANDRA",
+      "tool": "cqlsh",
+      "query": "SELECT count(*) FROM lần lượt 5 bảng hotel_log",
+      "data": {
+        "audit_by_user": "32",
+        "audit_by_action": "32",
+        "room_status_history": "0",
+        "stay_log_by_day": "0",
+        "search_log_by_day": "7"
+      }
+    }
+  ]
+}

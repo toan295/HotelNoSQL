@@ -1,0 +1,32 @@
+{
+  "time": "2026-12-10T15:28:09+07:00",
+  "items": [
+    {
+      "code": "DE-06 / TC-08",
+      "tool": "API + mongosh",
+      "query": "POST /faqs; PUT /faqs/{id}; GET /faqs/search; DELETE FAQ vừa tạo; đếm MongoDB",
+      "data": {
+        "id": "6b1a629882225837bd618e7d",
+        "POST": {
+          "HTTP": 201
+        },
+        "PUT": {
+          "HTTP": 200
+        },
+        "GET search": {
+          "HTTP": 200,
+          "found": true
+        },
+        "MongoDB": {
+          "question": "Minhchung926b506 kiểm tra FAQ?",
+          "answer": "Đã cập nhật",
+          "isActive": true
+        },
+        "DELETE": {
+          "HTTP": 204
+        },
+        "count_after": 0
+      }
+    }
+  ]
+}

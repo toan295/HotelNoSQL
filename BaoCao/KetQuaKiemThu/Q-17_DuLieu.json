@@ -1,0 +1,11 @@
+{
+  "time": "2026-12-10T15:31:44+07:00",
+  "items": [
+    {
+      "code": "Q-17",
+      "tool": "cqlsh · hotel_log",
+      "query": "SELECT event_time,action_type,entity_type,result FROM audit_by_action WHERE action_type='SUA_LOAI_PHONG' AND day='2026-12-10' AND event_time >= '2026-12-10T00:00:00Z' LIMIT 8;",
+      "data": "event_time                      | action_type    | entity_type | result\n---------------------------------+----------------+-------------+------------\n 2026-12-10 08:28:16.917000+0000 | SUA_LOAI_PHONG |        LP03 | THANH_CONG\n 2026-12-10 08:28:15.381000+0000 | SUA_LOAI_PHONG |        LP03 | THANH_CONG\n\n(2 rows)"
+    }
+  ]
+}

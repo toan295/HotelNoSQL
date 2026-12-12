@@ -1,0 +1,138 @@
+[
+  [
+    "room_type_profiles",
+    [
+      {
+        "count": 4,
+        "roomTypeId": [
+          "string"
+        ],
+        "name": [
+          "string"
+        ],
+        "description": [
+          "object"
+        ],
+        "amenities": [
+          "array"
+        ],
+        "attributes": [
+          "object"
+        ],
+        "images": [
+          "array"
+        ],
+        "policies": [
+          "object"
+        ],
+        "updatedAt": [
+          "date"
+        ]
+      }
+    ]
+  ],
+  [
+    "reviews",
+    [
+      {
+        "count": 41,
+        "bookingRoomId": [
+          "string"
+        ],
+        "roomTypeId": [
+          "string"
+        ],
+        "guestId": [
+          "string"
+        ],
+        "guestName": [
+          "string"
+        ],
+        "rating": [
+          "int"
+        ],
+        "criteria": [
+          "null",
+          "object"
+        ],
+        "comment": [
+          "string"
+        ],
+        "images": [
+          "array"
+        ],
+        "status": [
+          "string"
+        ],
+        "isSeed": [
+          "bool"
+        ],
+        "createdAt": [
+          "date"
+        ]
+      }
+    ]
+  ],
+  [
+    "faqs",
+    [
+      {
+        "count": 26,
+        "category": [
+          "string"
+        ],
+        "question": [
+          "string"
+        ],
+        "answer": [
+          "string"
+        ],
+        "keywords": [
+          "array"
+        ],
+        "isActive": [
+          "bool"
+        ],
+        "score": [
+          "missing"
+        ]
+      }
+    ]
+  ],
+  [
+    "shift_logs",
+    [
+      {
+        "count": 1,
+        "date": [
+          "string"
+        ],
+        "shift": [
+          "string"
+        ],
+        "authorUserName": [
+          "string"
+        ],
+        "summary": [
+          "string"
+        ],
+        "issues": [
+          "array"
+        ],
+        "handoverNotes": [
+          "null"
+        ],
+        "createdAt": [
+          "date"
+        ],
+        "updatedAt": [
+          "date"
+        ]
+      }
+    ]
+  ],
+  [
+    "group_manifests",
+    []
+  ]
+]

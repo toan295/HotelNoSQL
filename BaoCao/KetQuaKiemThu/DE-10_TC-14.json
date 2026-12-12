@@ -1,0 +1,32 @@
+{
+  "time": "2026-12-10T15:28:14+07:00",
+  "items": [
+    {
+      "code": "DE-10 / TC-14",
+      "tool": "API",
+      "query": "Tìm delux, giá ≤ 3.000.000, sức chứa 2; gợi ý sup; tìm khách với quyền quản lý và quyền khách hàng",
+      "data": {
+        "room-types": {
+          "HTTP": 200,
+          "engine": "elasticsearch",
+          "total": 0,
+          "items": []
+        },
+        "suggest HTTP": 200,
+        "suggest": {
+          "engine": "elasticsearch",
+          "items": []
+        },
+        "guests manager": {
+          "HTTP": 200,
+          "engine": "elasticsearch",
+          "total": 0
+        },
+        "guests customer": {
+          "HTTP": 403,
+          "error": "KHONG_CO_QUYEN"
+        }
+      }
+    }
+  ]
+}

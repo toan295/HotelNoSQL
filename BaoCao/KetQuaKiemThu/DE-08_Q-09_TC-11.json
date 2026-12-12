@@ -1,0 +1,22 @@
+{
+  "time": "2026-12-10T15:31:31+07:00",
+  "items": [
+    {
+      "code": "DE-08 / Q-09 / TC-11",
+      "tool": "API + cqlsh",
+      "query": "Đổi trạng thái phòng trống P102; SELECT changed_at,old_status,new_status,changed_by FROM hotel_log.room_status_history WHERE room_id='P102' AND month='2026-12' LIMIT 3; hoàn nguyên",
+      "data": {
+        "room": "P102",
+        "original": "VC",
+        "changed": "VD",
+        "PATCH": {
+          "HTTP": 200
+        },
+        "GET history": {
+          "HTTP": 200
+        },
+        "CQL": "changed_at                      | old_status | new_status | changed_by\n---------------------------------+------------+------------+------------\n 2026-12-10 08:31:30.222000+0000 |         VC |         VD |     quanly\n\n(1 rows)"
+      }
+    }
+  ]
+}

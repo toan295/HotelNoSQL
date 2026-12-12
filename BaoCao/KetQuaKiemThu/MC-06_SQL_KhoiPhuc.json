@@ -1,0 +1,20 @@
+{
+  "time": "2026-12-10T15:33:56+07:00",
+  "items": [
+    {
+      "code": "MC-06 / TC-17",
+      "tool": "sqlcmd",
+      "query": "RESTORE VERIFYONLY bản ghi backup #1; chuyển file bằng MOVE sang CSDL thử nghiệm mới; so sánh số phòng, loại phòng, khách",
+      "data": {
+        "backup_log_id": 1,
+        "RESTORE VERIFYONLY": "The backup set on file 1 is valid.",
+        "target": "HotelNoSQL_MC_Restore_435abf9",
+        "before": "ABSENT",
+        "RESTORE DATABASE": "25 percent processed.\n50 percent processed.\n75 percent processed.\n100 percent processed.\nProcessed 1256 pages for database 'HotelNoSQL_MC_Restore_435abf9', file 'HotelNoSQL_QuanLyKhachSan' on file 1.\nProcessed 1 pages for database 'HotelNoSQL_MC_Restore_435abf9', file 'HotelNoSQL_QuanLyKhachSan_log' on file 1.\nRESTORE DATABASE successfully processed 1257 pages in 0.192 seconds (51.114 MB/sec).",
+        "after": "ONLINE",
+        "source": "Phongs|12\nLoaiPhongs|4\nKhachs|19",
+        "restored": "Phongs|12\nLoaiPhongs|4\nKhachs|19"
+      }
+    }
+  ]
+}

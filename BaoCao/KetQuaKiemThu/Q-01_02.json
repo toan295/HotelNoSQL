@@ -1,0 +1,94 @@
+{
+  "time": "2026-12-10T15:24:02+07:00",
+  "items": [
+    {
+      "code": "Q-01",
+      "tool": "mongosh · hotel_nosql",
+      "query": "db.room_type_profiles.findOne({roomTypeId:\"LP02\"},{_id:0,roomTypeId:1,name:1,amenities:1,attributes:1})",
+      "data": {
+        "roomTypeId": "LP02",
+        "amenities": [
+          "wifi",
+          "điều hòa",
+          "tv",
+          "tủ lạnh mini",
+          "ban công"
+        ],
+        "attributes": {
+          "view": "vườn",
+          "areaM2": 26,
+          "bedType": "1 giường đôi",
+          "balcony": true
+        },
+        "name": "Superior"
+      }
+    },
+    {
+      "code": "Q-02",
+      "tool": "mongosh · hotel_nosql",
+      "query": "db.reviews.find({roomTypeId:\"LP01\",status:\"visible\"},{_id:0,rating:1,createdAt:1}).sort({createdAt:-1}).limit(10).toArray()",
+      "data": [
+        {
+          "createdAt": {
+            "$date": "2026-11-20T14:05:05.610Z"
+          },
+          "rating": 4
+        },
+        {
+          "createdAt": {
+            "$date": "2026-11-16T14:05:05.610Z"
+          },
+          "rating": 5
+        },
+        {
+          "createdAt": {
+            "$date": "2026-11-12T14:05:05.610Z"
+          },
+          "rating": 3
+        },
+        {
+          "createdAt": {
+            "$date": "2026-11-08T14:05:05.610Z"
+          },
+          "rating": 4
+        },
+        {
+          "createdAt": {
+            "$date": "2026-11-04T14:05:05.610Z"
+          },
+          "rating": 5
+        },
+        {
+          "createdAt": {
+            "$date": "2026-10-31T14:05:05.610Z"
+          },
+          "rating": 3
+        },
+        {
+          "createdAt": {
+            "$date": "2026-10-27T14:05:05.610Z"
+          },
+          "rating": 4
+        },
+        {
+          "createdAt": {
+            "$date": "2026-10-23T14:05:05.610Z"
+          },
+          "rating": 5
+        },
+        {
+          "createdAt": {
+            "$date": "2026-10-19T14:05:05.610Z"
+          },
+          "rating": 3
+        },
+        {
+          "createdAt": {
+            "$date": "2026-10-15T14:05:05.610Z"
+          },
+          "rating": 4
+        }
+      ]
+    }
+  ]
+}

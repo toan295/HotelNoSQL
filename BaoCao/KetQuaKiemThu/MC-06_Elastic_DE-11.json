@@ -1,0 +1,60 @@
+{
+  "time": "2026-12-10T15:31:43+07:00",
+  "items": [
+    {
+      "code": "MC-06 / DE-11",
+      "tool": "API + Elasticsearch",
+      "query": "GET _count trước/sau; POST /api/v1/search/reindex?type=all; đợi refresh và kiểm tra kết quả tìm/gợi ý",
+      "data": {
+        "before": {
+          "roomtypes_idx": 4,
+          "guests_idx": 0
+        },
+        "POST reindex HTTP": 200,
+        "reindex": {
+          "guests": 19,
+          "roomTypes": 4,
+          "tookMs": 125
+        },
+        "after": {
+          "roomtypes_idx": 4,
+          "guests_idx": 19
+        },
+        "search": {
+          "room-types": {
+            "HTTP": 200,
+            "engine": "elasticsearch",
+            "total": 1,
+            "items": [
+              {
+                "maLoai": "LP03",
+                "tenLoai": null,
+                "donGia": null,
+                "sucChua": 2
+              }
+            ]
+          },
+          "suggest HTTP": 200,
+          "suggest": {
+            "engine": "elasticsearch",
+            "items": [
+              {
+                "id": "LP02",
+                "label": "Superior"
+              }
+            ]
+          },
+          "guests manager": {
+            "HTTP": 200,
+            "engine": "elasticsearch",
+            "total": 2
+          },
+          "guests customer": {
+            "HTTP": 403,
+            "error": "KHONG_CO_QUYEN"
+          }
+        }
+      }
+    }
+  ]
+}

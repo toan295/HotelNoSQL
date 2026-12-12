@@ -1,0 +1,37 @@
+{
+  "time": "2026-12-10T15:24:05+07:00",
+  "items": [
+    {
+      "code": "Q-03",
+      "tool": "mongosh · hotel_nosql",
+      "query": "db.faqs.insertOne({category:\"demo\",question:\"FAQ-MC-CD5DA201\",answer:\"Nội dung thử nghiệm\",keywords:[\"demo\"],isActive:true})",
+      "data": {
+        "acknowledged": true,
+        "insertedId": {
+          "$oid": "6b1a61a3f69b447d89d73e56"
+        }
+      }
+    },
+    {
+      "code": "Q-04",
+      "tool": "mongosh · hotel_nosql",
+      "query": "db.faqs.updateOne({category:\"demo\",question:\"FAQ-MC-CD5DA201\"},{ $set:{answer:\"Nội dung đã sửa\"} })",
+      "data": {
+        "acknowledged": true,
+        "insertedId": null,
+        "matchedCount": 1,
+        "modifiedCount": 1,
+        "upsertedCount": 0
+      }
+    },
+    {
+      "code": "Q-05",
+      "tool": "mongosh · hotel_nosql",
+      "query": "db.faqs.deleteOne({category:\"demo\",question:\"FAQ-MC-CD5DA201\"})",
+      "data": {
+        "acknowledged": true,
+        "deletedCount": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "time": "2026-12-10T15:28:13+07:00",
+  "items": [
+    {
+      "code": "DE-08 / TC-11",
+      "tool": "API + cqlsh",
+      "query": "PATCH /rooms/P101/status; GET lịch sử Cassandra theo tháng; SELECT old_status, new_status; hoàn nguyên trạng thái",
+      "data": {
+        "detail": {
+          "HTTP": 200
+        },
+        "initial": "OC",
+        "fields": [
+          "maPhong",
+          "tenPhong",
+          "tang",
+          "tenLoaiPhong",
+          "tinhTrang",
+          "tinhTrangTuLuc",
+          "lyDoTinhTrang",
+          "nguoiDoi",
+          "hoTenNguoiDoi",
+          "tinhTrangTruoc",
+          "khachDangO",
+          "datPhongSapToi",
+          "canhBao",
+          "mucCanhBao",
+          "viecTiepTheo"
+        ],
+        "reason": "Cần phòng trống để đổi trạng thái"
+      }
+    }
+  ]
+}

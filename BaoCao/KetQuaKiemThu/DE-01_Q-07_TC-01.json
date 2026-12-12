@@ -1,0 +1,62 @@
+{
+  "time": "2026-12-10T15:28:03+07:00",
+  "items": [
+    {
+      "code": "DE-01 / Q-07 / TC-01 / TC-04",
+      "tool": "API + redis-cli",
+      "query": "Đăng nhập sai 5 lần (letan2), GET/TTL login:fail:letan2, thử lần 6, mở khóa bằng quyền quản lý và thử lại",
+      "data": {
+        "before": "nil",
+        "login_1_to_5": [
+          {
+            "HTTP": 401,
+            "error": "SAI_TAI_KHOAN_MAT_KHAU"
+          },
+          {
+            "HTTP": 401,
+            "error": "SAI_TAI_KHOAN_MAT_KHAU"
+          },
+          {
+            "HTTP": 401,
+            "error": "SAI_TAI_KHOAN_MAT_KHAU"
+          },
+          {
+            "HTTP": 401,
+            "error": "SAI_TAI_KHOAN_MAT_KHAU"
+          },
+          {
+            "HTTP": 423,
+            "error": "TAI_KHOAN_BI_KHOA"
+          }
+        ],
+        "Q-07": {
+          "GET": "5",
+          "TTL": "897"
+        },
+        "login_6_correct_password": {
+          "HTTP": 429,
+          "error": "DANG_NHAP_TAM_KHOA"
+        },
+        "GET Redis overview HTTP": 200,
+        "overviewKeys": [
+          "up",
+          "holds",
+          "loginLocks",
+          "availabilityKeys"
+        ],
+        "unlock_reception": {
+          "HTTP": 403,
+          "error": "KHONG_CO_QUYEN"
+        },
+        "unlock_manager": {
+          "HTTP": 200
+        },
+        "TTL_after": "-2",
+        "login_after": {
+          "HTTP": 423,
+          "error": "TAI_KHOAN_BI_KHOA"
+        }
+      }
+    }
+  ]
+}

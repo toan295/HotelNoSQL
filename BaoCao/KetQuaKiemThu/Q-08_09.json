@@ -1,0 +1,17 @@
+{
+  "time": "2026-12-10T15:28:18+07:00",
+  "items": [
+    {
+      "code": "Q-08",
+      "tool": "cqlsh · hotel_log",
+      "query": "SELECT event_time, action_type, entity_type, result FROM audit_by_user WHERE user_id='quanly' AND month='2026-12' LIMIT 10;",
+      "data": "event_time                      | action_type                                           | entity_type                                     | result\n---------------------------------+-------------------------------------------------------+-------------------------------------------------+------------\n 2026-12-10 08:28:16.917000+0000 |                                        SUA_LOAI_PHONG |                                            LP03 | THANH_CONG\n 2026-12-10 08:28:16.850000+0000 |                           POST_/api/v1/search/reindex |                          /api/v1/search/reindex | THANH_CONG\n 2026-12-10 08:28:15.381000+0000 |                                        SUA_LOAI_PHONG |                                            LP03 | THANH_CONG\n 2026-12-10 08:28:12.420000+0000 | PATCH_/api/v1/reviews/6b05999132ce09f0e77d8ee8/status | /api/v1/reviews/6b05999132ce09f0e77d8ee8/status | THANH_CONG\n 2026-12-10 08:28:11.700000+0000 | PATCH_/api/v1/reviews/6b05999132ce09f0e77d8ee8/status | /api/v1/reviews/6b05999132ce09f0e77d8ee8/status | THANH_CONG\n 2026-12-10 08:28:10.008000+0000 |       PUT_/api/v1/shift-logs/6b1a629982225837bd618e7e |     /api/v1/shift-logs/6b1a629982225837bd618e7e | THANH_CONG\n 2026-12-10 08:28:09.930000+0000 |                               POST_/api/v1/shift-logs |                              /api/v1/shift-logs | THANH_CONG\n 2026-12-10 08:28:08.784000+0000 |          DELETE_/api/v1/faqs/6b1a629882225837bd618e7d |           /api/v1/faqs/6b1a629882225837bd618e7d | THANH_CONG\n 2026-12-10 08:28:08.098000+0000 |             PUT_/api/v1/faqs/6b1a629882225837bd618e7d |           /api/v1/faqs/6b1a629882225837bd618e7d | THANH_CONG\n 2026-12-10 08:28:08.052000+0000 |                                     POST_/api/v1/faqs |                                    /api/v1/faqs | THANH_CONG\n\n(10 rows)"
+    },
+    {
+      "code": "Q-09",
+      "tool": "cqlsh · hotel_log",
+      "query": "SELECT changed_at, old_status, new_status, changed_by FROM room_status_history WHERE room_id='P101' AND month='2026-12' LIMIT 10;",
+      "data": "changed_at | old_status | new_status | changed_by\n------------+------------+------------+------------\n\n\n(0 rows)"
+    }
+  ]
+}

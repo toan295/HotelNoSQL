@@ -1,0 +1,30 @@
+{
+  "time": "2026-12-10T15:28:13+07:00",
+  "items": [
+    {
+      "code": "DE-07 / TC-10",
+      "tool": "API",
+      "query": "GET audit-by-user (quanly, tháng hiện tại, limit=1); GET audit-by-action (ngày hiện tại, limit=1)",
+      "data": {
+        "user": {
+          "HTTP": 200,
+          "meta": {
+            "count": 1,
+            "hasNextPage": true
+          },
+          "rows": [
+            {
+              "action": "PATCH_/api/v1/reviews/6b05999132ce09f0e77d8ee8/status",
+              "result": "THANH_CONG"
+            }
+          ]
+        },
+        "action": {
+          "filter": "PATCH_/api/v1/reviews/6b05999132ce09f0e77d8ee8/status",
+          "HTTP": 200,
+          "count": 1
+        }
+      }
+    }
+  ]
+}

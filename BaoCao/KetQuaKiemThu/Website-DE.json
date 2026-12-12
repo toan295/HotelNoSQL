@@ -1,0 +1,41 @@
+{
+  "DE-02": {
+    "path": "/Home/Search?ngayNhan=2026-12-21&ngayTra=2026-12-22&soKhach=2",
+    "status": [
+      200,
+      200
+    ],
+    "title": "Kết quả tìm kiếm - Dalat Hotel"
+  },
+  "DE-10": {
+    "path": "/Home/Search?q=delux&maxPrice=3000000&soKhach=2",
+    "status": 200,
+    "esBadge": false
+  },
+  "DE-03": {
+    "open": 200,
+    "fields": [
+      {
+        "name": "MaLoai",
+        "type": "hidden",
+        "id": "MaLoai"
+      },
+      {
+        "name": "NgayNhan",
+        "type": "hidden",
+        "id": "NgayNhan"
+      },
+      {
+        "name": "NgayTra",
+        "type": "hidden",
+        "id": "NgayTra"
+      },
+      {
+        "name": "SoKhach",
+        "type": "number",
+        "id": "SoKhach"
+      }
+    ]
+  },
+  "error": "locator.fill: Timeout 30000ms exceeded."
+}

@@ -1,0 +1,23 @@
+{
+  "time": "2026-12-10T15:24:00+07:00",
+  "items": [
+    {
+      "code": "MC-04",
+      "tool": "cqlsh · hotel_log",
+      "query": "SELECT table_name, default_time_to_live FROM system_schema.tables WHERE keyspace_name='hotel_log';",
+      "data": "table_name          | default_time_to_live\n---------------------+----------------------\n     audit_by_action |                    0\n       audit_by_user |                    0\n room_status_history |                    0\n   search_log_by_day |              7776000\n     stay_log_by_day |            126144000\n\n(5 rows)"
+    },
+    {
+      "code": "CASSANDRA",
+      "tool": "cqlsh · hotel_log",
+      "query": "SELECT table_name,column_name,kind,position FROM system_schema.columns WHERE keyspace_name='hotel_log' AND kind IN ('partition_key','clustering') ALLOW FILTERING;",
+      "data": "table_name          | column_name     | kind          | position\n---------------------+-----------------+---------------+----------\n     audit_by_action |     action_type | partition_key |        0\n     audit_by_action |             day | partition_key |        1\n     audit_by_action |        event_id |    clustering |        1\n     audit_by_action |      event_time |    clustering |        0\n       audit_by_user |        event_id |    clustering |        1\n       audit_by_user |      event_time |    clustering |        0\n       audit_by_user |           month | partition_key |        1\n       audit_by_user |         user_id | partition_key |        0\n room_status_history |      changed_at |    clustering |        0\n room_status_history |           month | partition_key |        1\n room_status_history |         room_id | partition_key |        0\n   search_log_by_day |             day | partition_key |        0\n   search_log_by_day |       search_id |    clustering |        1\n   search_log_by_day |     searched_at |    clustering |        0\n     stay_log_by_day | booking_room_id |    clustering |        1\n     stay_log_by_day |    checkin_date | partition_key |        0\n     stay_log_by_day |    checkin_time |    clustering |        0\n\n(17 rows)"
+    },
+    {
+      "code": "KEYSPACE",
+      "tool": "cqlsh · hotel_log",
+      "query": "SELECT keyspace_name, replication FROM system_schema.keyspaces WHERE keyspace_name='hotel_log'; SELECT release_version FROM system.local;",
+      "data": "keyspace_name | replication\n---------------+-------------------------------------------------------------------------------------\n     hotel_log | {'class': 'org.apache.cassandra.locator.SimpleStrategy', 'replication_factor': '1'}\n\n(1 rows)\n\n release_version\n-----------------\n          4.1.12\n\n(1 rows)"
+    }
+  ]
+}

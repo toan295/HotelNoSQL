@@ -1,0 +1,302 @@
+{
+  "room_type_profiles": {
+    "rule": {
+      "bsonType": "object",
+      "required": [
+        "roomTypeId",
+        "name"
+      ],
+      "properties": {
+        "roomTypeId": {
+          "bsonType": "string",
+          "minLength": 1
+        },
+        "name": {
+          "bsonType": "string",
+          "minLength": 1
+        },
+        "description": {
+          "bsonType": "object",
+          "properties": {
+            "vi": {
+              "bsonType": [
+                "string",
+                "null"
+              ]
+            },
+            "en": {
+              "bsonType": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "amenities": {
+          "bsonType": "array",
+          "items": {
+            "bsonType": "string"
+          }
+        },
+        "images": {
+          "bsonType": "array",
+          "items": {
+            "bsonType": "string"
+          }
+        },
+        "attributes": {
+          "bsonType": "object"
+        },
+        "policies": {
+          "bsonType": "object"
+        },
+        "updatedAt": {
+          "bsonType": "date"
+        }
+      }
+    },
+    "observed": {
+      "count": 4,
+      "unmatched": 0
+    }
+  },
+  "reviews": {
+    "rule": {
+      "bsonType": "object",
+      "required": [
+        "bookingRoomId",
+        "roomTypeId",
+        "guestId",
+        "rating",
+        "status",
+        "createdAt"
+      ],
+      "properties": {
+        "bookingRoomId": {
+          "bsonType": "string",
+          "minLength": 1
+        },
+        "roomTypeId": {
+          "bsonType": "string",
+          "minLength": 1
+        },
+        "guestId": {
+          "bsonType": "string",
+          "minLength": 1
+        },
+        "guestName": {
+          "bsonType": "string",
+          "minLength": 1
+        },
+        "rating": {
+          "bsonType": "int",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "status": {
+          "enum": [
+            "visible",
+            "hidden"
+          ]
+        },
+        "criteria": {
+          "bsonType": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "cleanliness": {
+              "bsonType": [
+                "int",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 5
+            },
+            "location": {
+              "bsonType": [
+                "int",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 5
+            },
+            "service": {
+              "bsonType": [
+                "int",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 5
+            },
+            "value": {
+              "bsonType": [
+                "int",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 5
+            }
+          }
+        },
+        "comment": {
+          "bsonType": [
+            "string",
+            "null"
+          ]
+        },
+        "images": {
+          "bsonType": "array",
+          "items": {
+            "bsonType": "string"
+          }
+        },
+        "isSeed": {
+          "bsonType": "bool"
+        },
+        "createdAt": {
+          "bsonType": "date"
+        },
+        "updatedAt": {
+          "bsonType": "date"
+        },
+        "statusChangedAt": {
+          "bsonType": "date"
+        }
+      }
+    },
+    "observed": {
+      "count": 41,
+      "unmatched": 0
+    }
+  },
+  "faqs": {
+    "rule": {
+      "bsonType": "object",
+      "required": [
+        "question",
+        "answer",
+        "isActive"
+      ],
+      "properties": {
+        "category": {
+          "bsonType": "string"
+        },
+        "question": {
+          "bsonType": "string",
+          "minLength": 1
+        },
+        "answer": {
+          "bsonType": "string",
+          "minLength": 1
+        },
+        "keywords": {
+          "bsonType": "array",
+          "items": {
+            "bsonType": "string"
+          }
+        },
+        "isActive": {
+          "bsonType": "bool"
+        }
+      }
+    },
+    "observed": {
+      "count": 26,
+      "unmatched": 0
+    }
+  },
+  "shift_logs": {
+    "rule": {
+      "bsonType": "object",
+      "required": [
+        "date",
+        "shift",
+        "authorUserName",
+        "summary",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "date": {
+          "bsonType": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "shift": {
+          "enum": [
+            "SANG",
+            "CHIEU",
+            "DEM"
+          ]
+        },
+        "authorUserName": {
+          "bsonType": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "bsonType": "string",
+          "minLength": 1
+        },
+        "createdAt": {
+          "bsonType": "date"
+        },
+        "updatedAt": {
+          "bsonType": "date"
+        },
+        "handoverNotes": {
+          "bsonType": [
+            "string",
+            "null"
+          ]
+        },
+        "issues": {
+          "bsonType": "array",
+          "items": {
+            "bsonType": "object",
+            "required": [
+              "description",
+              "resolved"
+            ],
+            "properties": {
+              "room": {
+                "bsonType": [
+                  "string",
+                  "null"
+                ]
+              },
+              "description": {
+                "bsonType": "string",
+                "minLength": 1
+              },
+              "resolved": {
+                "bsonType": "bool"
+              }
+            }
+          }
+        }
+      }
+    },
+    "observed": {
+      "count": 1,
+      "unmatched": 0
+    }
+  },
+  "group_manifests": {
+    "rule": {
+      "bsonType": "object",
+      "required": [
+        "bookingId"
+      ],
+      "properties": {
+        "bookingId": {
+          "bsonType": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "observed": {
+      "count": 0,
+      "unmatched": 0
+    }
+  }
+}

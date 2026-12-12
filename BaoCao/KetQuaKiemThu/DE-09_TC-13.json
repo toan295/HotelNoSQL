@@ -1,0 +1,65 @@
+{
+  "time": "2026-12-10T15:28:15+07:00",
+  "items": [
+    {
+      "code": "DE-09 / TC-13",
+      "tool": "API + cqlsh",
+      "query": "GET /reports/search-log?day=2026-12-10\nGET /stays/log?date=2026-12-10\nSELECT count(*) FROM hotel_log.search_log_by_day theo ngày",
+      "data": {
+        "search_log": {
+          "HTTP": 200,
+          "data": {
+            "day": "2026-12-10",
+            "totalSearches": 6,
+            "noResultSearches": 1,
+            "topPatterns": [
+              {
+                "checkin": "2026-12-21",
+                "checkout": "2026-12-22",
+                "guests": 2,
+                "count": 4
+              },
+              {
+                "checkin": null,
+                "checkout": null,
+                "guests": 2,
+                "count": 2
+              }
+            ],
+            "byHour": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0,
+              "10": 0,
+              "11": 0,
+              "12": 0,
+              "13": 0,
+              "14": 0,
+              "15": 6,
+              "16": 0,
+              "17": 0,
+              "18": 0,
+              "19": 0,
+              "20": 0,
+              "21": 0,
+              "22": 0,
+              "23": 0
+            }
+          }
+        },
+        "stay_log": {
+          "HTTP": 200,
+          "count": 0
+        },
+        "CQL": "count\n-------\n     6\n\n(1 rows)"
+      }
+    }
+  ]
+}

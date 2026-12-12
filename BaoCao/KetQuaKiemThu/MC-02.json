@@ -1,0 +1,73 @@
+{
+  "time": "2026-12-10T15:23:56+07:00",
+  "items": [
+    {
+      "code": "MC-02",
+      "tool": "mongosh · hotel_nosql",
+      "query": "db.getCollectionNames().sort().map(n => ({collection:n, count:db[n].countDocuments(), indexes:db[n].getIndexes().map(i=>i.name)}))",
+      "data": [
+        {
+          "collection": "faqs",
+          "count": 8,
+          "indexes": [
+            "_id_",
+            "question_text_keywords_text"
+          ]
+        },
+        {
+          "collection": "group_manifests",
+          "count": 0,
+          "indexes": [
+            "_id_",
+            "bookingId_1"
+          ]
+        },
+        {
+          "collection": "reviews",
+          "count": 40,
+          "indexes": [
+            "_id_",
+            "bookingRoomId_1",
+            "roomTypeId_1_status_1_createdAt_-1",
+            "rating_1"
+          ]
+        },
+        {
+          "collection": "room_type_profiles",
+          "count": 4,
+          "indexes": [
+            "_id_",
+            "roomTypeId_1"
+          ]
+        },
+        {
+          "collection": "shift_logs",
+          "count": 0,
+          "indexes": [
+            "_id_",
+            "date_1_shift_1"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "MONGO",
+      "tool": "mongosh · hotel_nosql",
+      "query": "({server:db.version(), sample:db.room_type_profiles.findOne({roomTypeId:\"LP02\"},{_id:0,roomTypeId:1,name:1,attributes:1}), seedReviews:db.reviews.countDocuments({isSeed:true})})",
+      "data": {
+        "server": "7.0.48",
+        "sample": {
+          "roomTypeId": "LP02",
+          "attributes": {
+            "view": "vườn",
+            "areaM2": 26,
+            "bedType": "1 giường đôi",
+            "balcony": true
+          },
+          "name": "Superior"
+        },
+        "seedReviews": 40
+      }
+    }
+  ]
+}

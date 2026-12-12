@@ -1,0 +1,38 @@
+{
+  "time": "2026-12-10T15:24:07+07:00",
+  "items": [
+    {
+      "code": "Q-13",
+      "tool": "mongosh · hotel_nosql",
+      "query": "db.faqs.find({$text:{$search:\"hủy phòng\"},isActive:true},{_id:0,score:{$meta:\"textScore\"},question:1}).sort({score:{$meta:\"textScore\"}}).limit(5).toArray()",
+      "data": [
+        {
+          "question": "Khách sạn có chính sách hủy phòng như thế nào?",
+          "score": 3.2666666666666666
+        },
+        {
+          "question": "Giờ nhận phòng và trả phòng là mấy giờ?",
+          "score": 2.416666666666667
+        },
+        {
+          "question": "Phòng nào có ban công và bồn tắm?",
+          "score": 0.5625
+        }
+      ]
+    },
+    {
+      "code": "Q-14",
+      "tool": "mongosh · hotel_nosql",
+      "query": "db.room_type_profiles.find({amenities:\"ban công\",\"attributes.view\":\"vườn\"},{_id:0,roomTypeId:1,name:1,\"attributes.view\":1}).toArray()",
+      "data": [
+        {
+          "roomTypeId": "LP02",
+          "attributes": {
+            "view": "vườn"
+          },
+          "name": "Superior"
+        }
+      ]
+    }
+  ]
+}

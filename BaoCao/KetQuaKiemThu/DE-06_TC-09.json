@@ -1,0 +1,35 @@
+{
+  "time": "2026-12-10T15:28:10+07:00",
+  "items": [
+    {
+      "code": "DE-06 / TC-09",
+      "tool": "API + mongosh",
+      "query": "POST /shift-logs; PUT /shift-logs/{id}; lọc ngày/ca; GET /shift-logs/stats và đối chiếu document",
+      "data": {
+        "POST": {
+          "HTTP": 201
+        },
+        "date": "2026-12-10",
+        "shift": "CHIEU",
+        "author": null,
+        "PUT": {
+          "HTTP": 200
+        },
+        "list_found": true,
+        "stats": {
+          "shiftCounts": {
+            "SANG": 0,
+            "CHIEU": 1,
+            "DEM": 0
+          },
+          "unresolvedIssues": 0,
+          "totalIssues": 0
+        },
+        "MongoDB": {
+          "shift": "CHIEU",
+          "issues": []
+        }
+      }
+    }
+  ]
+}

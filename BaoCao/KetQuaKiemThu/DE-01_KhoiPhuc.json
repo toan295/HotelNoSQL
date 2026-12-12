@@ -1,0 +1,20 @@
+{
+  "time": "2026-12-10T15:31:28+07:00",
+  "items": [
+    {
+      "code": "DE-01 / TC-01",
+      "tool": "API + redis-cli",
+      "query": "Mở khóa nhân viên demo từ quản lý; đăng nhập lại; TTL login:fail:letan2",
+      "data": {
+        "employee": "NV05",
+        "POST employee unlock": {
+          "HTTP": 200
+        },
+        "login_after": {
+          "HTTP": 200
+        },
+        "Redis TTL": "-2"
+      }
+    }
+  ]
+}

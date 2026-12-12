@@ -1,0 +1,14 @@
+{
+  "search": {
+    "http": 200,
+    "deluxe": true
+  },
+  "reviews": {
+    "http": 200,
+    "found": true
+  },
+  "booking": {
+    "id": "BK20261225-0001",
+    "page": "/Booking/Confirmation"
+  }
+}

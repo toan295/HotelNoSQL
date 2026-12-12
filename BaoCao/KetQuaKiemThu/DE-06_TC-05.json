@@ -1,0 +1,36 @@
+{
+  "time": "2026-12-10T15:28:07+07:00",
+  "items": [
+    {
+      "code": "DE-06 / TC-05",
+      "tool": "API + mongosh",
+      "query": "GET/PUT /room-types/LP02/profile; lọc theo ban công và vườn; GET mã không tồn tại; đối chiếu MongoDB",
+      "data": {
+        "GET LP02": {
+          "HTTP": 200
+        },
+        "GET invalid": {
+          "HTTP": 404,
+          "error": "KHONG_TIM_THAY_HO_SO_LOAI_PHONG"
+        },
+        "PUT": {
+          "HTTP": 200
+        },
+        "MongoDB after PUT": {
+          "description": {
+            "vi": "Phòng cao cấp có ban công hướng vườn, yên tĩnh. [MC]"
+          }
+        },
+        "PUT restore original fields": {
+          "HTTP": 200
+        },
+        "filter": {
+          "HTTP": 200,
+          "ids": [
+            "LP02"
+          ]
+        }
+      }
+    }
+  ]
+}

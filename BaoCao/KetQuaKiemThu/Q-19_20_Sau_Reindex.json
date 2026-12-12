@@ -1,0 +1,35 @@
+{
+  "time": "2026-12-10T15:31:44+07:00",
+  "items": [
+    {
+      "code": "Q-19",
+      "tool": "Elasticsearch HTTP",
+      "query": "GET /roomtypes_idx/_search\n{\"_source\": [\"refId\",\"name\",\"pricePerNight\",\"capacity\"],\"query\": {\"bool\": {\"must\": [{\"multi_match\": {\"query\": \"delux\",\"fields\": [\"name^3\",\"description\"],\"fuzziness\": \"AUTO\"}}],\"filter\": [{\"range\": {\"pricePerNight\": {\"lte\": 3000000}}},{\"range\": {\"capacity\": {\"gte\": 2}}}]}},\"size\": 10}",
+      "data": {
+        "HTTP": 200,
+        "result": [
+          {
+            "refId": "LP03",
+            "name": "Deluxe",
+            "pricePerNight": 750000,
+            "capacity": 2
+          }
+        ]
+      }
+    },
+    {
+      "code": "Q-20",
+      "tool": "Elasticsearch HTTP",
+      "query": "GET /roomtypes_idx/_search\n{\"query\": {\"match\": {\"name.suggest\": \"sup\"}},\"_source\": [\"refId\",\"name\"],\"size\": 8}",
+      "data": {
+        "HTTP": 200,
+        "result": [
+          {
+            "refId": "LP02",
+            "name": "Superior"
+          }
+        ]
+      }
+    }
+  ]
+}

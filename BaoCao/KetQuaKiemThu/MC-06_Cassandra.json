@@ -1,0 +1,31 @@
+{
+  "time": "2026-12-10T15:31:42+07:00",
+  "items": [
+    {
+      "code": "MC-06",
+      "tool": "API + cqlsh",
+      "query": "Backfill audit/lịch sử; COPY search_log_by_day TO CSV; COPY FROM vào keyspace mới; SELECT count(*) trước/sau",
+      "data": {
+        "backfill": {
+          "HTTP": 200,
+          "data": {
+            "from": "2026-11-10",
+            "to": "2026-12-10",
+            "auditRows": 44,
+            "roomStatusRows": 11
+          }
+        },
+        "P101_before_after": [
+          0,
+          0
+        ],
+        "keyspace": "hotel_mc_3ae2711",
+        "created": "exit 0",
+        "COPY TO": "Using 11 child processes\n\nStarting copy of hotel_log.search_log_by_day with columns [day, searched_at, search_id, keyword, guests, result_count].\nProcessed: 7 rows; Rate:      33 rows/s; Avg. rate:      33 rows/s\n\n7 rows exported to 1 files in 0.269 seconds.",
+        "COPY FROM": "Using 11 child processes\n\nStarting copy of hotel_mc_3ae2711.search_demo with columns [day, searched_at, search_id, keyword, guests, result_count].\nProcessed: 7 rows; Rate:      28 rows/s; Avg. rate:      28 rows/s\n\nProcessed: 7 rows; Rate:      14 rows/s; Avg. rate:      20 rows/s\n\n7 rows imported from 1 files in 0.357 seconds (0 skipped).",
+        "count before": "count\n-------\n     0\n\n(1 rows)\n\nWarnings :\nAggregation query used without partition key",
+        "count after": "count\n-------\n     7\n\n(1 rows)\n\nWarnings :\nAggregation query used without partition key"
+      }
+    }
+  ]
+}

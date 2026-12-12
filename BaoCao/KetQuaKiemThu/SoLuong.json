@@ -1,0 +1,23 @@
+{
+  "time": "2026-12-10T15:24:14+07:00",
+  "items": [
+    {
+      "code": "SQL",
+      "tool": "sqlcmd",
+      "query": "Đếm dữ liệu SQL theo bảng",
+      "data": "Phong 12\nLoaiPhong 4\nPhieuDat 43\nKhach 19\nSearchOutbox 0"
+    },
+    {
+      "code": "Cassandra",
+      "tool": "cqlsh",
+      "query": "SELECT count(*) FROM 5 bảng hotel_log",
+      "data": {
+        "audit_by_user": "",
+        "audit_by_action": "",
+        "room_status_history": "",
+        "stay_log_by_day": "",
+        "search_log_by_day": ""
+      }
+    }
+  ]
+}

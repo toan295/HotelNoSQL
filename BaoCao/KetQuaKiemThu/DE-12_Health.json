@@ -1,0 +1,39 @@
+{
+  "time": "2026-12-10T15:31:30+07:00",
+  "items": [
+    {
+      "code": "DE-12 / TC-16",
+      "tool": "API",
+      "query": "GET /api/system/nosql-health",
+      "data": {
+        "HTTP": 200,
+        "stores": [
+          {
+            "name": "mongo",
+            "status": "up",
+            "latencyMs": 12,
+            "detail": "ping ok"
+          },
+          {
+            "name": "redis",
+            "status": "up",
+            "latencyMs": 4,
+            "detail": "PING ok (2.3 ms)"
+          },
+          {
+            "name": "cassandra",
+            "status": "up",
+            "latencyMs": 6,
+            "detail": "release_version 4.1.12"
+          },
+          {
+            "name": "elasticsearch",
+            "status": "down",
+            "latencyMs": 2013,
+            "detail": "timeout 2s"
+          }
+        ]
+      }
+    }
+  ]
+}
