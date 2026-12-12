@@ -1,0 +1,9 @@
+@* Điểm TB + số đánh giá nhỏ gọn trên thẻ loại phòng. Model: ReviewStatsViewModel (null/0 đánh giá → không hiển thị). *@
+@model HotelNoSQL.Web.Models.Home.ReviewStatsViewModel
+@if (Model is { TotalReviews: > 0 })
+{
+    <span class="rating-chip" title="Điểm trung bình @DanhGiaHelper.DiemTb(Model.AverageRating)/5 từ @Model.TotalReviews đánh giá">
+        <span class="star" aria-hidden="true">★</span> <strong>@DanhGiaHelper.DiemTb(Model.AverageRating)</strong>
+        <span class="text-muted">(@Model.TotalReviews đánh giá)</span>
+    </span>
+}

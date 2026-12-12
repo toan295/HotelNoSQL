@@ -1,0 +1,15 @@
+@model int
+@{
+    var ten = new[] { "Chọn phòng", "Đặt cọc", "Hoàn tất" };
+}
+<div class="steps" aria-label="Các bước đặt phòng">
+    @for (var i = 1; i <= ten.Length; i++)
+    {
+        var lop = i < Model ? "done" : i == Model ? "current" : "";
+        <span class="step @lop"><span class="n">@(i < Model ? "\u2713" : i.ToString())</span>@ten[i - 1]</span>
+        @if (i < ten.Length)
+        {
+            <span class="bar @(i < Model ? "done" : "")"></span>
+        }
+    }
+</div>

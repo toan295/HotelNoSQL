@@ -1,0 +1,129 @@
+@* Khối "Đánh giá của khách" từ MongoDB: điểm TB, biểu đồ cột, điểm tiêu chí, lọc/sắp xếp, phân trang. *@
+@using HotelNoSQL.Web.Models.Home
+@model RoomTypeDetailViewModel
+@{
+    string Link(int? trang, int? sao, string? sapXep)
+        => (Url.Action("Detail", "Home", new Dictionary<string, object?>(DanhGiaHelper.RouteLoc(trang, sao, sapXep).Select(kv => new KeyValuePair<string, object?>(kv.Key, kv.Value))) { ["maLoai"] = Model.MaLoai }) ?? "") + "#danh-gia";
+    var stats = Model.ThongKe;
+    var ds = Model.DanhGia;
+    var soTrang = DanhGiaHelper.SoTrang(ds?.Total ?? 0);
+    var tieuChi = new (string Khoa, string Ten)[] { ("cleanliness", "Sạch sẽ"), ("location", "Vị trí"), ("service", "Phục vụ"), ("value", "Đáng giá tiền") };
+}
+<section class="reviews card mt-4" id="danh-gia" aria-labelledby="danhGiaTitle">
+    <div class="card-body p-4">
+        <h2 class="h4 mb-3" id="danhGiaTitle">Đánh giá của khách</h2>
+
+        @if (Model.DanhGiaLoi || stats is null || ds is null)
+        {
+            <p class="text-muted mb-0" role="status">Tạm thời chưa tải được đánh giá. Vui lòng thử lại sau.</p>
+        }
+        else if (stats.TotalReviews == 0)
+        {
+            <p class="text-muted mb-0">Chưa có đánh giá nào.</p>
+        }
+        else
+        {
+            <div class="row g-4 align-items-start">
+                <div class="col-md-4 text-center text-md-start">
+                    <div class="rating-big">@DanhGiaHelper.DiemTb(stats.AverageRating)<small>/5</small></div>
+                    <partial name="_Stars" model="stats.AverageRating" />
+                    <div class="text-muted small mt-1">@stats.TotalReviews đánh giá</div>
+                </div>
+                <div class="col-md-8">
+                    <div class="histogram" role="group" aria-label="Phân bố số sao">
+                        @for (var s = 5; s >= 1; s--)
+                        {
+                            var so = stats.Histogram.GetValueOrDefault(s.ToString());
+                            var pt = DanhGiaHelper.PhanTram(so, stats.TotalReviews);
+                            <div class="hist-row">
+                                <a class="hist-label @(Model.Sao == s ? "fw-bold" : "")" href="@Link(1, s, Model.SapXep)" aria-label="Chỉ xem đánh giá từ @s sao trở lên">@s ★</a>
+                                <div class="hist-bar" role="img" aria-label="@s sao: @so đánh giá (@pt%)"><span style="width:@pt%"></span></div>
+                                <span class="hist-count">@so</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            @if (stats.Criteria.Any(c => c.Value is not null))
+            {
+                <ul class="criteria-list mt-3" aria-label="Điểm theo tiêu chí">
+                    @foreach (var (khoa, ten) in tieuChi)
+                    {
+                        if (stats.Criteria.TryGetValue(khoa, out var diem) && diem is { } d)
+                        {
+                            <li><span>@ten</span> <strong>@DanhGiaHelper.DiemTb(d)</strong></li>
+                        }
+                    }
+                </ul>
+            }
+
+            <form method="get" action="@Url.Action("Detail", "Home", new { maLoai = Model.MaLoai })" class="review-filter mt-4" aria-label="Lọc và sắp xếp đánh giá">
+                <div>
+                    <label for="locSao" class="form-label small mb-1">Số sao</label>
+                    <select id="locSao" name="sao" class="form-select form-select-sm">
+                        <option value="">Tất cả</option>
+                        @for (var s = 5; s >= 1; s--)
+                        {
+                            <option value="@s" selected="@(Model.Sao == s)">Từ @s sao trở lên</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label for="locSapXep" class="form-label small mb-1">Sắp xếp</label>
+                    <select id="locSapXep" name="sapXep" class="form-select form-select-sm">
+                        <option value="newest" selected="@(Model.SapXep == "newest")">Mới nhất</option>
+                        <option value="oldest" selected="@(Model.SapXep == "oldest")">Cũ nhất</option>
+                        <option value="highest" selected="@(Model.SapXep == "highest")">Điểm cao nhất</option>
+                        <option value="lowest" selected="@(Model.SapXep == "lowest")">Điểm thấp nhất</option>
+                    </select>
+                </div>
+                <div class="align-self-end"><button type="submit" class="btn btn-outline-primary btn-sm">Áp dụng</button></div>
+                @if (Model.Sao is not null || Model.SapXep != "newest")
+                {
+                    <div class="align-self-end"><a class="btn btn-link btn-sm" href="@Link(1, null, null)">Xóa lọc</a></div>
+                }
+            </form>
+
+            @if (ds.Items.Count == 0)
+            {
+                <p class="text-muted mt-3 mb-0">Không có đánh giá nào khớp bộ lọc.</p>
+            }
+            else
+            {
+                <ul class="review-list mt-3">
+                    @foreach (var r in ds.Items)
+                    {
+                        <li class="review-item">
+                            <div class="d-flex flex-wrap justify-content-between gap-2">
+                                <div>
+                                    <strong>@DanhGiaHelper.RutGonTen(r.GuestName)</strong>
+                                    <partial name="_Stars" model="(double)r.Rating" />
+                                </div>
+                                <time class="text-muted small" datetime="@r.CreatedAt.ToString("yyyy-MM-dd")">@r.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</time>
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(r.Comment))
+                            {
+                                <p class="mb-0 mt-1">@r.Comment</p>
+                            }
+                        </li>
+                    }
+                </ul>
+
+                @if (soTrang > 1)
+                {
+                    <nav aria-label="Phân trang đánh giá" class="mt-3">
+                        <ul class="pagination pagination-sm mb-0">
+                            <li class="page-item @(Model.Trang <= 1 ? "disabled" : "")"><a class="page-link" href="@Link(Model.Trang - 1, Model.Sao, Model.SapXep)" aria-label="Trang trước">&laquo;</a></li>
+                            @for (var t = 1; t <= soTrang; t++)
+                            {
+                                <li class="page-item @(t == Model.Trang ? "active" : "")"><a class="page-link" href="@Link(t, Model.Sao, Model.SapXep)" aria-current="@(t == Model.Trang ? "page" : null)">@t</a></li>
+                            }
+                            <li class="page-item @(Model.Trang >= soTrang ? "disabled" : "")"><a class="page-link" href="@Link(Model.Trang + 1, Model.Sao, Model.SapXep)" aria-label="Trang sau">&raquo;</a></li>
+                        </ul>
+                    </nav>
+                }
+            }
+        }
+    </div>
+</section>

@@ -1,0 +1,6 @@
+@* Hiển thị số sao bằng ký tự; văn bản ẩn cho trình đọc màn hình ("4 trên 5 sao"). Model: số sao (có thể thập phân, làm tròn xuống nửa sao không dùng). *@
+@model double
+@{
+    var day = (int)Math.Round(Math.Clamp(Model, 0, 5), MidpointRounding.AwayFromZero);
+}
+<span class="stars"><span class="visually-hidden">@(Model.ToString("0.#", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"))) trên 5 sao</span><span aria-hidden="true">@for (var i = 1; i <= 5; i++){<span class="@(i <= day ? "on" : "off")">★</span>}</span></span>

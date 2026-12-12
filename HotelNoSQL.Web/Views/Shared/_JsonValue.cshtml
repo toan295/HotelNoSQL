@@ -1,0 +1,20 @@
+@* Hiển thị đệ quy một giá trị JSON tự do (hồ sơ loại phòng): bool → Có/Không, mảng → danh sách, object lồng → danh sách khóa–giá trị. Razor tự HTML-encode. *@
+@using System.Text.Json
+@model (string Khoa, JsonElement Gia)
+@switch (Model.Gia.ValueKind)
+{
+    case JsonValueKind.Array:
+        @string.Join(", ", Model.Gia.EnumerateArray().Select(x => x.ValueKind == JsonValueKind.Object ? x.GetRawText() : DanhGiaHelper.GiaTriDon(Model.Khoa, x)))
+        break;
+    case JsonValueKind.Object:
+        <ul class="kv-nested">
+            @foreach (var p in Model.Gia.EnumerateObject())
+            {
+                <li><span class="text-muted">@DanhGiaHelper.TenKhoa(p.Name):</span> <partial name="_JsonValue" model="(p.Name, p.Value)" /></li>
+            }
+        </ul>
+        break;
+    default:
+        @DanhGiaHelper.GiaTriDon(Model.Khoa, Model.Gia)
+        break;
+}

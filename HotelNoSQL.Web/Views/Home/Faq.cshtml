@@ -1,0 +1,61 @@
+@model HotelNoSQL.Web.Models.Home.FaqPageViewModel
+@{
+    ViewData["Title"] = "Câu hỏi thường gặp";
+    var coTimKiem = !string.IsNullOrEmpty(Model.Q);
+}
+
+<div class="page-head">
+    <span class="eyebrow">Hỗ trợ</span>
+    <h1>Câu hỏi thường gặp</h1>
+    <p>Tìm nhanh câu trả lời về đặt phòng, thanh toán, chính sách và dịch vụ của khách sạn.</p>
+</div>
+
+<form method="get" asp-controller="Home" asp-action="Faq" class="faq-search mb-4" role="search">
+    <label class="visually-hidden" for="faqQ">Từ khóa câu hỏi</label>
+    <input id="faqQ" name="q" type="search" class="form-control" value="@Model.Q" maxlength="100" placeholder="VD: hủy phòng, ban công, ăn sáng..." />
+    <button type="submit" class="btn btn-primary">Tìm</button>
+    @if (coTimKiem)
+    {
+        <a class="btn btn-outline-secondary" asp-controller="Home" asp-action="Faq">Xem tất cả</a>
+    }
+</form>
+
+@if (!string.IsNullOrEmpty(Model.ThongBaoLoi))
+{
+    <div class="alert alert-warning" role="status">@Model.ThongBaoLoi</div>
+}
+else if (!Model.Items.Any())
+{
+    <p class="text-muted">@(coTimKiem ? $"Không tìm thấy câu hỏi nào khớp \"{Model.Q}\". Hãy thử từ khóa khác hoặc gọi hotline 1900 0001." : "Hiện chưa có câu hỏi nào.")</p>
+}
+else if (coTimKiem)
+{
+    <p class="text-muted small" role="status">@Model.Items.Count kết quả, xếp theo mức liên quan.</p>
+    <div class="faq-list">
+        @foreach (var f in Model.Items)
+        {
+            <details class="faq-item" open>
+                <summary>@f.Question</summary>
+                <p>@f.Answer</p>
+            </details>
+        }
+    </div>
+}
+else
+{
+    @foreach (var nhom in Model.Items.GroupBy(x => DanhGiaHelper.TenNhomFaq(x.Category)).OrderBy(g => g.Key))
+    {
+        <section class="mb-4" aria-labelledby="nhom-@nhom.Key.GetHashCode()">
+            <h2 class="h5 mb-3" id="nhom-@nhom.Key.GetHashCode()">@nhom.Key</h2>
+            <div class="faq-list">
+                @foreach (var f in nhom)
+                {
+                    <details class="faq-item">
+                        <summary>@f.Question</summary>
+                        <p>@f.Answer</p>
+                    </details>
+                }
+            </div>
+        </section>
+    }
+}

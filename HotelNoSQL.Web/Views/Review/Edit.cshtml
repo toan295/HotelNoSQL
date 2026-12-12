@@ -1,0 +1,15 @@
+@model HotelNoSQL.Web.Models.Review.ReviewFormViewModel
+@{
+    ViewData["Title"] = "Sửa đánh giá";
+}
+<div class="row justify-content-center">
+    <div class="col-md-9 col-lg-7">
+        <nav class="small mb-3" aria-label="breadcrumb">
+            <a asp-controller="Review" asp-action="Mine">Đánh giá của tôi</a> <span class="text-muted">/</span>
+            <span class="text-muted">Sửa</span>
+        </nav>
+        <h1 class="h3 mb-1">Sửa đánh giá</h1>
+        <p class="text-muted mb-4">Đơn <span class="mono">@Model.MaPhieu</span> · phòng <strong>@Model.MaPhong</strong>. Chỉ sửa được trong @DanhGiaHelper.SoNgayDuocSua ngày kể từ lúc đăng.</p>
+        <div class="card"><div class="card-body p-4"><partial name="_Form" model="Model" /></div></div>
+    </div>
+</div>

@@ -1,0 +1,84 @@
+@* Form dùng chung cho viết / sửa đánh giá. *@
+@model HotelNoSQL.Web.Models.Review.ReviewFormViewModel
+@{
+    var tieuChi = new (string Prop, string Ten, int? Gia)[]
+    {
+        (nameof(Model.SachSe), "Sạch sẽ", Model.SachSe), (nameof(Model.ViTri), "Vị trí", Model.ViTri),
+        (nameof(Model.PhucVu), "Phục vụ", Model.PhucVu), (nameof(Model.DangGiaTien), "Đáng giá tiền", Model.DangGiaTien)
+    };
+}
+<form method="post" novalidate class="review-form">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="MaPhieu" />
+    <input type="hidden" asp-for="MaPhong" />
+    <input type="hidden" asp-for="TenLoai" />
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger" role="alert">
+            <ul class="mb-0 ps-3">
+                @foreach (var e in ViewData.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).Distinct())
+                {
+                    <li>@e</li>
+                }
+            </ul>
+            @if (Model.DaTonTai)
+            {
+                <a asp-controller="Review" asp-action="Mine" class="alert-link">Xem đánh giá của tôi</a>
+            }
+        </div>
+    }
+
+    <fieldset class="mb-4">
+        <legend class="form-label fs-6 fw-semibold">Bạn chấm phòng này mấy sao? <span class="text-danger" aria-hidden="true">*</span></legend>
+        <div class="star-input" role="radiogroup" aria-required="true" aria-label="Số sao tổng thể">
+            @for (var s = 5; s >= 1; s--)
+            {
+                <input type="radio" name="Rating" id="rating@(s)" value="@s" checked="@(Model.Rating == s)" required />
+                <label for="rating@(s)" title="@s sao"><span aria-hidden="true">★</span><span class="visually-hidden">@s sao</span></label>
+            }
+        </div>
+        <span asp-validation-for="Rating" class="text-danger small"></span>
+    </fieldset>
+
+    <fieldset class="mb-4">
+        <legend class="form-label fs-6 fw-semibold">Chấm điểm chi tiết <span class="text-muted fw-normal">(tùy chọn)</span></legend>
+        <div class="row g-3">
+            @foreach (var (prop, ten, gia) in tieuChi)
+            {
+                <div class="col-sm-6 col-lg-3">
+                    <label class="form-label small" for="@prop">@ten</label>
+                    <select class="form-select" id="@prop" name="@prop">
+                        <option value="">Bỏ qua</option>
+                        @for (var s = 5; s >= 1; s--)
+                        {
+                            <option value="@s" selected="@(gia == s)">@s sao</option>
+                        }
+                    </select>
+                </div>
+            }
+        </div>
+    </fieldset>
+
+    <div class="mb-4">
+        <label class="form-label fw-semibold" for="NhanXet">Nhận xét <span class="text-muted fw-normal">(tùy chọn)</span></label>
+        <textarea class="form-control" id="NhanXet" name="NhanXet" rows="5" maxlength="1000" aria-describedby="demKyTu">@Model.NhanXet</textarea>
+        <div class="d-flex justify-content-between small text-muted mt-1">
+            <span>Hãy chia sẻ trải nghiệm thực tế của bạn.</span>
+            <span id="demKyTu" aria-live="polite"><span id="demSo">0</span>/1000 ký tự</span>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">@(Model.Id is null ? "Gửi đánh giá" : "Lưu thay đổi")</button>
+        <a class="btn btn-outline-secondary" href="@(Model.Id is null ? Url.Action("Detail", "Booking", new { maPhieuDat = Model.MaPhieu }) : Url.Action("Mine", "Review"))">Hủy</a>
+    </div>
+</form>
+
+<script>
+    (function () {
+        var ta = document.getElementById('NhanXet'), so = document.getElementById('demSo');
+        function cap() { so.textContent = ta.value.length; }
+        ta.addEventListener('input', cap); cap();
+    })();
+</script>

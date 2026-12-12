@@ -1,0 +1,167 @@
+@using HotelNoSQL.Web.Helpers
+
+@model HotelNoSQL.Web.Models.Home.RoomTypeDetailViewModel
+
+@{
+
+    ViewData["Title"] = Model.TenLoai;
+
+    var tienNghiTinh = new (string Ten, string Icon)[]
+
+    {
+
+        ("Wifi miễn phí", "wifi"), ("Điều hòa", "wind"), ("TV màn hình phẳng", "tv"), ("Minibar", "coffee"), ("Nước nóng", "droplet")
+
+    };
+
+}
+
+
+
+<nav class="small mb-3" aria-label="breadcrumb">
+
+    <a asp-controller="Home" asp-action="Index">Trang chủ</a> <span class="text-muted">/</span>
+
+    <a asp-controller="Home" asp-action="Search">Tìm phòng</a> <span class="text-muted">/</span>
+
+    <span class="text-muted">@Model.TenLoai</span>
+
+</nav>
+
+
+
+<div class="row g-4 g-lg-5">
+
+    <div class="col-lg-7">
+
+        <div class="gallery-main reveal">
+
+            <partial name="_Photo" model='new PhotoViewModel(Model.MaLoai, "", "Phòng " + Model.TenLoai)' />
+
+        </div>
+
+        <div class="row g-2 gallery-thumbs reveal" style="--d:100ms">
+
+            @for (var i = 1; i <= 3; i++)
+
+            {
+
+                <div class="col-4">
+
+                    <partial name="_Photo" model='new PhotoViewModel(Model.MaLoai + "-" + i, "")' />
+
+                </div>
+
+            }
+
+        </div>
+
+
+
+        <div class="mt-4 reveal">
+
+            <span class="eyebrow">Loại phòng</span>
+
+            <h1 class="mt-1 mb-2">@Model.TenLoai</h1>
+            @if (Model.ThongKe is { TotalReviews: > 0 } tk)
+            {
+                <a href="#danh-gia" class="rating-chip text-decoration-none mb-2 d-inline-block">
+                    <partial name="_Stars" model="tk.AverageRating" /> <strong>@DanhGiaHelper.DiemTb(tk.AverageRating)</strong>
+                    <span class="text-muted">(@tk.TotalReviews đánh giá)</span>
+                </a>
+            }
+
+            <div class="meta-row mb-3">
+
+                <span><partial name="_Icon" model='"users"' /> Sức chứa tiêu chuẩn: @Model.SoNguoiTieuChuan khách</span>
+
+                <span><partial name="_Icon" model='"moon"' /> Giá tính theo đêm</span>
+
+            </div>
+
+            <div class="amenities">
+
+                @foreach (var tn in tienNghiTinh)
+
+                {
+
+                    <div class="amenity"><partial name="_Icon" model='tn.Icon' /> @tn.Ten</div>
+
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="col-lg-5">
+
+        <div class="card booking-card reveal" style="--d:120ms">
+
+            <div class="mb-1 text-muted small">Giá từ</div>
+
+            <div class="price-big">@Model.DonGia.ToVnd() <small>/ đêm</small></div>
+
+            @if (Model.PhuThu > 0)
+
+            {
+
+                <p class="text-muted small mt-2 mb-0">Phụ thu: @Model.PhuThu.ToVnd()</p>
+
+            }
+
+
+
+            <hr class="my-4" />
+
+
+
+            <div class="policy">
+
+                <partial name="_Icon" model='"shield"' />
+
+                <div>
+
+                    <h5>Chính sách đặt cọc &amp; hủy phòng</h5>
+
+                    <p>Đặt cọc 50% giá trị đặt phòng. Hủy phòng trước 30 ngày sẽ được hoàn lại tiền cọc.</p>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="d-grid gap-2 mt-4">
+
+                <a asp-controller="Booking" asp-action="Book" asp-route-maLoai="@Model.MaLoai" class="btn btn-primary btn-lg">
+
+                    Đặt phòng cá nhân <partial name="_Icon" model='"arrow"' />
+
+                </a>
+
+                <a asp-controller="Booking" asp-action="BookGroup" class="btn btn-outline-primary">
+
+                    Đặt theo đoàn
+
+                </a>
+
+            </div>
+
+            <p class="text-center text-muted small mt-3 mb-0"><partial name="_Icon" model='"phone"' /> Cần tư vấn? Gọi 1900 0001</p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="row">
+    <div class="col-lg-7">
+        <partial name="_ThongTinThem" model="Model.HoSo" />
+        <partial name="_DanhGia" model="Model" />
+    </div>
+</div>

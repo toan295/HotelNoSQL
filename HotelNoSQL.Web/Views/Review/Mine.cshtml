@@ -1,0 +1,80 @@
+@using HotelNoSQL.Web.Models.Home
+@model List<ReviewViewModel>
+@{
+    ViewData["Title"] = "Đánh giá của tôi";
+    var bayGio = DateTime.UtcNow;
+}
+<div class="page-head">
+    <span class="eyebrow">Tài khoản của tôi</span>
+    <h1>Đánh giá của tôi</h1>
+    <p>Xem, sửa (trong @DanhGiaHelper.SoNgayDuocSua ngày) hoặc xóa các đánh giá bạn đã đăng.</p>
+</div>
+
+@if (TempData["SuccessMessage"] is string ok)
+{
+    <div class="alert alert-success" role="status">@ok</div>
+}
+@if (TempData["ErrorMessage"] is string loi)
+{
+    <div class="alert alert-danger" role="alert">@loi</div>
+}
+@if (ViewBag.Loi is string loiTai)
+{
+    <div class="alert alert-warning" role="alert">@loiTai</div>
+}
+
+@if (!Model.Any() && ViewBag.Loi is null)
+{
+    <div class="card text-center p-5">
+        <p class="text-muted mb-3">Bạn chưa có đánh giá nào. Sau khi trả phòng, hãy vào đơn đặt phòng để đánh giá.</p>
+        <div><a class="btn btn-primary" asp-controller="Booking" asp-action="MyBookings">Đơn đặt phòng của tôi</a></div>
+    </div>
+}
+else
+{
+    <ul class="review-list">
+        @foreach (var r in Model)
+        {
+            var an = r.Status == "hidden";
+            var duocSua = DanhGiaHelper.ConTrong7Ngay(r.CreatedAt, bayGio);
+            <li class="review-item card p-3 mb-3">
+                <div class="d-flex flex-wrap justify-content-between gap-2 align-items-start">
+                    <div>
+                        <a asp-controller="Home" asp-action="Detail" asp-route-maLoai="@r.RoomTypeId" class="fw-semibold">Loại phòng @r.RoomTypeId</a>
+                        <span class="text-muted small">· <span class="mono">@r.BookingRoomId</span></span>
+                        <div><partial name="_Stars" model="(double)r.Rating" /></div>
+                    </div>
+                    <div class="text-end">
+                        @if (an)
+                        {
+                            <span class="badge bg-secondary">Đã bị ẩn bởi khách sạn</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">Đang hiển thị</span>
+                        }
+                        <div class="text-muted small mt-1">Đăng @r.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</div>
+                    </div>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(r.Comment))
+                {
+                    <p class="mt-2 mb-0">@r.Comment</p>
+                }
+                @if (an && !string.IsNullOrWhiteSpace(r.StatusReason))
+                {
+                    <p class="small text-muted mt-2 mb-0">Lý do: @r.StatusReason</p>
+                }
+                <div class="d-flex gap-2 mt-3">
+                    @if (duocSua)
+                    {
+                        <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@r.Id">Sửa</a>
+                    }
+                    <form asp-action="Delete" method="post" onsubmit="return confirm('Bạn có chắc chắn muốn xóa đánh giá này không?');">
+                        <input type="hidden" name="id" value="@r.Id" />
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Xóa</button>
+                    </form>
+                </div>
+            </li>
+        }
+    </ul>
+}

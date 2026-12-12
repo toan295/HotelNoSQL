@@ -1,0 +1,16 @@
+@model HotelNoSQL.Web.Models.Review.ReviewFormViewModel
+@{
+    ViewData["Title"] = "Đánh giá phòng";
+}
+<div class="row justify-content-center">
+    <div class="col-md-9 col-lg-7">
+        <nav class="small mb-3" aria-label="breadcrumb">
+            <a asp-controller="Booking" asp-action="MyBookings">Đơn đặt phòng của tôi</a> <span class="text-muted">/</span>
+            <a asp-controller="Booking" asp-action="Detail" asp-route-maPhieuDat="@Model.MaPhieu">@Model.MaPhieu</a> <span class="text-muted">/</span>
+            <span class="text-muted">Đánh giá</span>
+        </nav>
+        <h1 class="h3 mb-1">Đánh giá phòng @Model.MaPhong</h1>
+        <p class="text-muted mb-4">Loại phòng: <strong>@Model.TenLoai</strong> · Đơn <span class="mono">@Model.MaPhieu</span></p>
+        <div class="card"><div class="card-body p-4"><partial name="_Form" model="Model" /></div></div>
+    </div>
+</div>
