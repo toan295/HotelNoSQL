@@ -1,0 +1,3 @@
+# Nạp bảng xếp hạng mẫu để demo (chạy: redis-cli -a <pass> < seed.redis)
+ZADD lb:roomtype:202611 12 LP01 19 LP02 8 LP03 5 LP04
+EXPIRE lb:roomtype:202611 34560000

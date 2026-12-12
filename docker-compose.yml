@@ -1,0 +1,116 @@
+# HotelNoSQL – hạ tầng CSDL cho đồ án Dữ liệu NoSQL
+# Chạy:  docker compose --env-file .env up -d
+# Dừng:  docker compose down        (giữ dữ liệu)   |   docker compose down -v  (xóa sạch)
+# SQL Server mặc định dùng LocalDB/SQLEXPRESS như cũ; muốn chạy trong Docker: --profile sqlserver
+name: hotelnosql
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: hotel-mongodb
+    restart: unless-stopped
+    ports: ["127.0.0.1:27018:27017"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-hotel_admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-Hotel@Mongo2026}
+      MONGO_INITDB_DATABASE: hotel_nosql
+    volumes:
+      - mongo_data:/data/db
+      - ./db/mongodb:/docker-entrypoint-initdb.d:ro   # chạy 1 lần khi volume còn trống
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: hotel-redis
+    restart: unless-stopped
+    ports: ["127.0.0.1:6379:6379"]
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf", "--requirepass", "${REDIS_PASSWORD:-Hotel@Redis2026}"]
+    volumes:
+      - redis_data:/data
+      - ./db/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-Hotel@Redis2026}
+
+  cassandra:
+    image: cassandra:4.1
+    container_name: hotel-cassandra
+    restart: unless-stopped
+    ports: ["127.0.0.1:9042:9042"]
+    environment:
+      CLUSTER_NAME: HotelCluster
+      MAX_HEAP_SIZE: 512M
+      HEAP_NEWSIZE: 128M
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'describe keyspaces' >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+
+  cassandra-init:        # tạo keyspace + bảng, chạy xong tự thoát
+    image: cassandra:4.1
+    container_name: hotel-cassandra-init
+    depends_on:
+      cassandra: { condition: service_healthy }
+    volumes:
+      - ./db/cassandra:/cql:ro
+    entrypoint: ["cqlsh", "cassandra", "-f", "/cql/schema.cql"]
+    restart: "no"
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.3
+    container_name: hotel-elasticsearch
+    restart: unless-stopped
+    ports: ["127.0.0.1:9200:9200"]
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"     # chỉ cho môi trường học tập/demo
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health | grep -qE '\"status\":\"(green|yellow)\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  elasticsearch-init:    # tạo chỉ mục + mapping, chạy xong tự thoát
+    image: curlimages/curl:8.10.1
+    container_name: hotel-es-init
+    depends_on:
+      elasticsearch: { condition: service_healthy }
+    volumes:
+      - ./db/elasticsearch:/es:ro
+    entrypoint: ["sh", "/es/init.sh"]
+    restart: "no"
+
+  sqlserver:             # TÙY CHỌN – chỉ chạy khi có --profile sqlserver
+    profiles: ["sqlserver"]
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: hotel-sqlserver
+    restart: unless-stopped
+    ports: ["127.0.0.1:1433:1433"]
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-Hotel@Sql2026!}
+    volumes:
+      - mssql_data:/var/opt/mssql
+
+volumes:
+  mongo_data:
+  redis_data:
+  cassandra_data:
+  es_data:
+  mssql_data:
