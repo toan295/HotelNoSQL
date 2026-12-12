@@ -1,0 +1,167 @@
+using HotelNoSQL.Api.Auditing;
+using HotelNoSQL.Api.DTOs.Stays;
+using HotelNoSQL.Api.Middlewares;
+using HotelNoSQL.Domain;
+using HotelNoSQL.Domain.Enums;
+using HotelNoSQL.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+
+namespace HotelNoSQL.Api.Services;
+
+public partial class StayService : IStayService
+{
+    private readonly HotelNoSQLDbContext _context;
+    private readonly IAuditTrail _audit;
+
+    public StayService(HotelNoSQLDbContext context, IAuditTrail audit)
+    {
+        _context = context;
+        _audit = audit;
+    }
+
+    public async Task<StayServiceUsageDto> AddServiceAsync(string maPhieuNhan, string maPhong, AddStayServiceRequest request)
+    {
+        if (request.SoLuong < 1 || request.SoLuong > SoLuongToiDa)
+            throw new ApiException(StatusCodes.Status400BadRequest, "SO_LUONG_KHONG_HOP_LE", $"Số lượng phải từ 1 đến {SoLuongToiDa}.", "soLuong");
+
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+        await KhoaPhieuNhanAsync(maPhieuNhan);
+
+        var luotO = await TimLuotLuuTruAsync(maPhieuNhan, maPhong);
+        if (luotO.TrangThai != TrangThaiChiTietPhieuNhan.DANG_O)
+            throw new ApiException(StatusCodes.Status409Conflict, "LUOT_LUU_TRU_DA_KET_THUC", "Lượt lưu trú này đã trả phòng, không thể thêm dịch vụ.");
+        await KiemTraChuaLapHoaDonAsync(maPhieuNhan);
+
+        var dichVu = await _context.DichVus.FirstOrDefaultAsync(x => x.MaDV == request.MaDV);
+        if (dichVu is null)
+            throw new ApiException(StatusCodes.Status404NotFound, "KHONG_TIM_THAY_DICH_VU", "Không tìm thấy dịch vụ.", "maDV");
+        if (!dichVu.HoatDong)
+            throw new ApiException(StatusCodes.Status409Conflict, "DICH_VU_NGUNG_PHUC_VU", $"Dịch vụ \"{dichVu.TenDV}\" đã ngừng phục vụ, không ghi thêm cho khách được.", "maDV");
+
+        var chiTiet = new ChiTietSuDungDV
+        {
+            MaPhieuNhan = maPhieuNhan,
+            MaDV = dichVu.MaDV,
+            SoLuong = request.SoLuong,
+            NgaySuDung = DateTime.Now,
+            TenDichVu = dichVu.TenDV,
+            DonViTinh = dichVu.DonViTinh,
+            ThanhTien = dichVu.GiaDV * request.SoLuong,
+            MaPhong = maPhong,
+            NguoiGhi = _audit.TenDN
+        };
+
+        _context.ChiTietSuDungDVs.Add(chiTiet);
+        _audit.Ghi("GHI_DICH_VU", maPhieuNhan, $"phong={maPhong}; dichVu={dichVu.MaDV} {dichVu.TenDV}; soLuong={request.SoLuong}; donGia={Math.Round(dichVu.GiaDV, 0)}; thanhTien={Math.Round(chiTiet.ThanhTien, 0)}");
+        await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        var dtoGhi = ToDto(chiTiet, dichVu);
+        await GanTenNguoiGhiAsync(new[] { dtoGhi });
+        return dtoGhi;
+    }
+
+    public async Task<StayServiceUsageDto> VoidServiceAsync(string maPhieuNhan, string maPhong, int maChiTietDV, string? lyDo)
+    {
+        if (string.IsNullOrWhiteSpace(lyDo))
+            throw new ApiException(StatusCodes.Status400BadRequest, "THIEU_LY_DO", "Cần ghi lý do khi hủy dòng dịch vụ (ảnh hưởng số tiền của khách, có ghi nhật ký).", "lyDo");
+
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+        await KhoaPhieuNhanAsync(maPhieuNhan);
+        await TimLuotLuuTruAsync(maPhieuNhan, maPhong);
+
+        if (await _context.HoaDons.AnyAsync(x => x.MaPhieuNhan == maPhieuNhan))
+            throw new ApiException(StatusCodes.Status409Conflict, "DA_LAP_HOA_DON", "Phiếu nhận đã lập hóa đơn, không hủy được dòng dịch vụ: hãy gửi yêu cầu giảm giá/điều chỉnh để Quản lý duyệt.");
+
+        var dong = await _context.ChiTietSuDungDVs.Include(x => x.DichVu).FirstOrDefaultAsync(x => x.MaChiTietDV == maChiTietDV && x.MaPhieuNhan == maPhieuNhan)
+            ?? throw new ApiException(StatusCodes.Status404NotFound, "KHONG_TIM_THAY_DONG_DICH_VU", "Không tìm thấy dòng dịch vụ trong lượt lưu trú này.");
+        if (dong.MaPhong is not null && dong.MaPhong != maPhong)
+            throw new ApiException(StatusCodes.Status409Conflict, "DONG_DICH_VU_KHAC_PHONG",
+                $"Dòng dịch vụ này được ghi cho phòng {dong.MaPhong}, không phải phòng {maPhong}: hãy chọn đúng phòng trước khi hủy.");
+        var dto = ToDto(dong, dong.DichVu);
+        await GanTenNguoiGhiAsync(new[] { dto });
+        _context.ChiTietSuDungDVs.Remove(dong);
+
+        _audit.Ghi("HUY_DICH_VU", maPhieuNhan,
+            $"phong={maPhong}; dichVu={dong.MaDV} {dong.DichVu.TenDV}; soLuong={dong.SoLuong}; thanhTien={Math.Round(dong.ThanhTien, 0)}; nguoiGhi={dong.NguoiGhi ?? "khong ro"}; ngayGhi={dong.NgaySuDung:yyyy-MM-dd HH:mm}; lyDo={lyDo.Trim()}");
+        await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return dto;
+    }
+
+    public async Task<List<StayServiceUsageDto>> GetServicesAsync(string maPhieuNhan, string maPhong)
+    {
+        await TimLuotLuuTruAsync(maPhieuNhan, maPhong);
+
+        var danhSach = await _context.ChiTietSuDungDVs
+            .Include(x => x.DichVu)
+            .Where(x => x.MaPhieuNhan == maPhieuNhan)
+            .OrderBy(x => x.NgaySuDung)
+            .ToListAsync();
+
+        var maHoaDon = await _context.HoaDons.Where(x => x.MaPhieuNhan == maPhieuNhan).Select(x => x.MaHD).FirstOrDefaultAsync();
+        var tenNguoi = await TenNguoiDung.HienThiAsync(_context, danhSach.Select(x => x.NguoiGhi));
+        return danhSach.Select(x =>
+        {
+            var dto = ToDto(x, x.DichVu);
+            dto.NguoiGhiHienThi = string.IsNullOrEmpty(x.NguoiGhi) || x.NguoiGhi == "he_thong" ? "Hệ thống (dữ liệu cũ)" : tenNguoi.GetValueOrDefault(x.NguoiGhi, x.NguoiGhi);
+            dto.CoTheHuy = maHoaDon is null;
+            dto.LyDoKhongHuy = maHoaDon is null ? null : $"Đã lập hóa đơn {maHoaDon}: không hủy được, hãy gửi yêu cầu giảm giá/điều chỉnh để Quản lý duyệt.";
+            return dto;
+        }).ToList();
+    }
+
+    public const int SoLuongToiDa = 999;
+
+    private async Task KiemTraChuaLapHoaDonAsync(string maPhieuNhan)
+    {
+        var maHD = await _context.HoaDons.Where(x => x.MaPhieuNhan == maPhieuNhan).Select(x => x.MaHD).FirstOrDefaultAsync();
+        if (maHD is not null)
+            throw new ApiException(StatusCodes.Status409Conflict, "DA_LAP_HOA_DON", $"Phiếu nhận đã lập hóa đơn {maHD}, không ghi thêm dịch vụ được.");
+    }
+
+    private async Task KhoaPhieuNhanAsync(string maPhieuNhan)
+    {
+        var tonTai = await PhieuNhanLock.KhoaAsync(_context, maPhieuNhan);
+        if (!tonTai)
+            throw new ApiException(StatusCodes.Status404NotFound, "KHONG_TIM_THAY_LUOT_LUU_TRU", "Không tìm thấy lượt lưu trú.");
+    }
+
+    public async Task KiemTraLuotTonTaiAsync(string maPhieuNhan, string maPhong)
+    {
+        if (!await _context.ChiTietPhieuNhans.AnyAsync(x => x.MaPhieuNhan == maPhieuNhan && x.MaPhong == maPhong))
+            throw new ApiException(StatusCodes.Status404NotFound, "KHONG_TIM_THAY_LUOT_LUU_TRU", "Không tìm thấy lượt lưu trú.");
+    }
+
+    private async Task<ChiTietPhieuNhan> TimLuotLuuTruAsync(string maPhieuNhan, string maPhong)
+    {
+        var luotO = await _context.ChiTietPhieuNhans.FirstOrDefaultAsync(x => x.MaPhieuNhan == maPhieuNhan && x.MaPhong == maPhong);
+        if (luotO is null)
+            throw new ApiException(StatusCodes.Status404NotFound, "KHONG_TIM_THAY_LUOT_LUU_TRU", "Không tìm thấy lượt lưu trú.");
+        return luotO;
+    }
+
+    private async Task GanTenNguoiGhiAsync(IEnumerable<StayServiceUsageDto> dtos)
+    {
+        var ds = dtos.ToList();
+        var tenNguoi = await TenNguoiDung.HienThiAsync(_context, ds.Select(x => x.NguoiGhi));
+        foreach (var d in ds)
+            d.NguoiGhiHienThi = string.IsNullOrEmpty(d.NguoiGhi) || d.NguoiGhi == "he_thong" ? "Hệ thống (dữ liệu cũ)" : tenNguoi.GetValueOrDefault(d.NguoiGhi, d.NguoiGhi);
+    }
+
+    private static StayServiceUsageDto ToDto(ChiTietSuDungDV x, DichVu dichVu) => new()
+    {
+        MaChiTietDV = x.MaChiTietDV,
+        MaPhieuNhan = x.MaPhieuNhan,
+        MaDV = x.MaDV,
+        TenDV = x.TenDichVu ?? dichVu.TenDV,
+        DonViTinh = x.DonViTinh ?? dichVu.DonViTinh,
+        SoLuong = x.SoLuong,
+        NgaySuDung = x.NgaySuDung,
+        ThanhTien = x.ThanhTien,
+        MaPhong = x.MaPhong,
+        DonGia = x.SoLuong == 0 ? 0 : Math.Round(x.ThanhTien / x.SoLuong, 0, MidpointRounding.AwayFromZero),
+        NguoiGhi = x.NguoiGhi,
+        NguoiGhiHienThi = x.NguoiGhi ?? ""
+    };
+}

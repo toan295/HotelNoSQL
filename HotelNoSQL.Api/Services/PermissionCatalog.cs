@@ -1,0 +1,37 @@
+using HotelNoSQL.Domain;
+
+namespace HotelNoSQL.Api.Services;
+
+public static class PermissionCatalog
+{
+    public const string Thuong = "THUONG";
+    public const string NhayCam = "NHAY_CAM";
+    public const string RatNhayCam = "RAT_NHAY_CAM";
+
+    public sealed record Muc(string TenHienThi, string NhomHienThi, string MucNhayCam);
+
+    private static readonly Dictionary<string, Muc> Bang = new()
+    {
+        [Permissions.XemPhong] = new("Xem phòng và thiết bị", "Phòng", Thuong),
+        [Permissions.DoiTinhTrangPhong] = new("Đổi tình trạng phòng", "Phòng", Thuong),
+        [Permissions.KhoaMoPhong] = new("Khóa / mở phòng bảo trì", "Phòng", NhayCam),
+        [Permissions.QuanLyPhong] = new("Quản lý danh mục phòng và cơ sở vật chất", "Danh mục", NhayCam),
+        [Permissions.QuanLyDichVu] = new("Quản lý danh mục dịch vụ", "Danh mục", NhayCam),
+        [Permissions.QuanLyKhuyenMai] = new("Quản lý khuyến mãi", "Danh mục", NhayCam),
+        [Permissions.XemKhachHang] = new("Xem và cập nhật hồ sơ khách hàng", "Khách hàng & đặt phòng", Thuong),
+        [Permissions.XemDatPhong] = new("Xem đặt phòng", "Khách hàng & đặt phòng", Thuong),
+        [Permissions.ThaoTacLeTan] = new("Thao tác lễ tân (đặt / nhận / đổi / trả phòng, hủy phiếu)", "Khách hàng & đặt phòng", NhayCam),
+        [Permissions.XemLuuTru] = new("Xem lượt lưu trú và bảng tính tiền tạm", "Khách hàng & đặt phòng", Thuong),
+        [Permissions.ThanhToan] = new("Thu tiền và xuất hóa đơn", "Thanh toán", NhayCam),
+        [Permissions.XemBaoCao] = new("Xem báo cáo thống kê", "Báo cáo", Thuong),
+        [Permissions.DuyetNghiepVu] = new("Quyền Quản lý trong đặt phòng (hủy phiếu, không đến, sửa phiếu đặc biệt)", "Quản lý nghiệp vụ", RatNhayCam),
+        [Permissions.QuanTriHeThong] = new("Quản trị hệ thống: phân quyền, tài khoản nhân viên, sao lưu", "Quản trị", RatNhayCam),
+        [Permissions.XemNhatKy] = new("Xem nhật ký hệ thống (ai làm gì, lúc nào, kết quả)", "Quản trị", NhayCam),
+    };
+
+    public static Muc Cua(string tenQuyen)
+        => Bang.TryGetValue(tenQuyen, out var m) ? m : new(tenQuyen, "Khác", Thuong);
+
+    public static string TenHienThi(string tenQuyen) => Cua(tenQuyen).TenHienThi;
+    public static bool LaRatNhayCam(string tenQuyen) => Cua(tenQuyen).MucNhayCam == RatNhayCam;
+}

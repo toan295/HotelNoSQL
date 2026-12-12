@@ -1,0 +1,166 @@
+using System.Text;
+using HotelNoSQL.Api.Services.Payments;
+using HotelNoSQL.Domain;
+using HotelNoSQL.Domain.Enums;
+using HotelNoSQL.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Options;
+
+namespace HotelNoSQL.Api.Services.Chatbot;
+
+public sealed class ChatbotContextBuilder
+{
+    private const int SoDemLich = 30;
+    private static readonly TimeSpan ThoiGianNho = TimeSpan.FromMinutes(5);
+    private static readonly SemaphoreSlim MotLuong = new(1, 1);
+
+    private static readonly string[] TuKhoaLich =
+    {
+        "gia", "tien", "bao nhieu", "con phong", "het phong", "phong trong", "trong khong", "ngay", "dem", "cuoi tuan", "mai", "tuan sau", "thang", "tuan nay",
+        "dat phong", "re nhat", "dat truoc", "coc", "check in", "den ", "o tu", "phong nao", "con khong", "san sang", "le ", "tet", "nguoi", "khach"
+    };
+    private static readonly string[] TuKhoaDichVu = { "dich vu", "goi ", "giat", "an sang", "buffet", "bua ", "spa", "xe ", "don ", "minibar", "an uong", "nuoc", "massage", "tien ich" };
+    private static readonly string[] TuKhoaKhuyenMai = { "khuyen mai", "uu dai", "giam gia", "voucher", "ma giam", "promotion", "sale", "re hon" };
+
+    public static (bool Lich, bool DichVu, bool KhuyenMai) PhanLienQuan(string cauHoi)
+    {
+        var q = " " + ChatbotFormat.KhoaHoa(cauHoi) + " ";
+        return (TuKhoaLich.Any(q.Contains), TuKhoaDichVu.Any(q.Contains), TuKhoaKhuyenMai.Any(q.Contains));
+    }
+
+    private readonly HotelNoSQLDbContext _context;
+    private readonly IMemoryCache _cache;
+    private readonly IOptions<PaymentOptions> _payment;
+
+    public ChatbotContextBuilder(HotelNoSQLDbContext context, IMemoryCache cache, IOptions<PaymentOptions> payment)
+    {
+        _context = context;
+        _cache = cache;
+        _payment = payment;
+    }
+
+    public async Task<string> GetAsync(string cauHoi)
+    {
+        var (lich, dichVu, khuyenMai) = PhanLienQuan(cauHoi);
+        var homNay = DateOnly.FromDateTime(DateTime.Now);
+        var sb = new StringBuilder(await PhanAsync("co-ban", () => CoBanAsync()));
+        if (lich) sb.Append(await PhanAsync("lich:" + homNay.DayNumber, () => LichAsync(homNay)));
+        if (dichVu) sb.Append(await PhanAsync("dich-vu", () => DichVuAsync()));
+        if (khuyenMai) sb.Append(await PhanAsync("khuyen-mai:" + homNay.DayNumber, () => KhuyenMaiAsync(homNay)));
+        return sb.ToString();
+    }
+
+    private async Task<string> PhanAsync(string khoa, Func<Task<string>> dung)
+    {
+        var key = $"chatbot:ctx:{ChatbotDuLieu.PhienBan}:{khoa}";
+        if (_cache.TryGetValue(key, out string? coSan) && coSan is not null) return coSan;
+        await MotLuong.WaitAsync();
+        try
+        {
+            if (_cache.TryGetValue(key, out coSan) && coSan is not null) return coSan;
+            var moi = await dung();
+            _cache.Set(key, moi, ThoiGianNho);
+            return moi;
+        }
+        finally { MotLuong.Release(); }
+    }
+
+    private async Task<string> CoBanAsync()
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine($"Dalat Hotel, Đà Lạt, Lâm Đồng. Hotline: {ChatbotGoiY.Hotline}.");
+        sb.AppendLine("Đặt phòng online: khách chọn ngày và loại phòng ở trang Tìm phòng (hoặc Đặt phòng đoàn cho nhiều phòng), đặt cọc 50% giá trị đặt phòng bằng mã QR chuyển khoản; hệ thống tự xác nhận khi nhận được tiền.");
+        sb.AppendLine("Phòng chỉ được giữ cho khách SAU KHI tiền cọc đã về tài khoản khách sạn. Đơn chưa đặt cọc (trạng thái Chờ xác nhận) chưa giữ phòng nên khách khác vẫn đặt được phòng đó; đơn chưa đặt cọc mà quá ngày nhận phòng sẽ tự hủy.");
+        sb.AppendLine($"Mã QR chuyển khoản có hiệu lực {Math.Max(1, _payment.Value.TransferExpiryMinutes)} phút kể từ khi tạo; quá hạn thì tạo lại mã hoặc liên hệ khách sạn.");
+        sb.AppendLine($"Mỗi lần đặt phòng tối đa {BookingService.SoDemToiDa} đêm. Mỗi phòng nhận tối đa số khách tiêu chuẩn cộng thêm {CheckInService.NguoiThemToiDa} người (có phụ thu).");
+        sb.AppendLine("Hủy phiếu trước ngày nhận phòng từ 30 ngày trở lên thì được hoàn tiền cọc; hủy trong vòng dưới 30 ngày hoặc không đến thì không hoàn cọc.");
+
+        var loaiPhongs = await LoaiPhongsAsync();
+        sb.AppendLine().AppendLine("LOẠI PHÒNG (giá niêm yết cơ bản mỗi đêm; giá thực tế từng ngày xem ở trang Tìm phòng):");
+        foreach (var l in loaiPhongs)
+        {
+            sb.Append("- ").Append(l.TenLoai).Append(": ").Append(ChatbotFormat.Tien(l.DonGia)).Append("/đêm, ").Append(l.SoNguoiTieuChuan)
+                .Append(" khách tiêu chuẩn (tối đa ").Append(l.SoNguoiTieuChuan + CheckInService.NguoiThemToiDa).Append(" khách)");
+            if (l.PhuThu > 0) sb.Append(", phụ thu ").Append(ChatbotFormat.Tien(l.PhuThu)).Append("/người thêm/đêm");
+            if (l.DienTich is > 0) sb.Append(", ").Append(l.DienTich.Value.ToString("0.#", ChatbotFormat.Vn)).Append(" m²");
+            if (!string.IsNullOrWhiteSpace(l.LoaiGiuong)) sb.Append(", ").Append(l.LoaiGiuong);
+            if (!string.IsNullOrWhiteSpace(l.TienNghi)) sb.Append(". Tiện nghi: ").Append(l.TienNghi);
+            if (!string.IsNullOrWhiteSpace(l.MoTa)) sb.Append(". ").Append(l.MoTa.Trim());
+            sb.AppendLine();
+        }
+
+        var faqs = await _context.CauHoiThuongGaps.AsNoTracking().OrderBy(x => x.MaCauHoi).Take(40).ToListAsync();
+        if (faqs.Count > 0)
+        {
+            sb.AppendLine().AppendLine("CÂU HỎI THƯỜNG GẶP (nguồn chính thức, ưu tiên dùng khi trả lời):");
+            foreach (var f in faqs)
+            {
+                var chuDe = f.TuKhoa.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault() ?? "";
+                sb.Append("- ").Append(chuDe).Append(": ").AppendLine(f.CauTraLoi);
+            }
+        }
+        return sb.ToString();
+    }
+
+    private Task<List<LoaiPhong>> LoaiPhongsAsync() => _context.LoaiPhongs.AsNoTracking().OrderBy(x => x.DonGia).ThenBy(x => x.TenLoai).ToListAsync();
+
+    private async Task<string> LichAsync(DateOnly homNay)
+    {
+        var sb = new StringBuilder();
+        var loaiPhongs = await LoaiPhongsAsync();
+        if (loaiPhongs.Count == 0) return "";
+
+        var phongs = await _context.Phongs.AsNoTracking().Where(x => x.TinhTrang != TinhTrangPhong.OOO).Select(x => new { x.MaPhong, x.MaLoai }).ToListAsync();
+        var banTheoDem = new List<(DateOnly Dem, HashSet<string> Bi)>();
+        for (var i = 0; i < SoDemLich; i++)
+        {
+            var dem = homNay.AddDays(i);
+            banTheoDem.Add((dem, await RoomAvailability.GetOccupiedRoomIdsAsync(_context, dem, dem.AddDays(1))));
+        }
+
+        sb.AppendLine().AppendLine($"BẢNG GIÁ VÀ PHÒNG TRỐNG {SoDemLich} ĐÊM TỚI (mỗi dòng: các đêm bắt đầu từ ngày đó, giá một đêm, số phòng còn trống). " +
+            "Số phòng trống chỉ mang tính tham khảo vì có thể đổi khi khách khác đặt; muốn chắc chắn hãy chọn ngày ở trang Tìm phòng:");
+        foreach (var l in loaiPhongs)
+        {
+            var cua = phongs.Where(p => p.MaLoai == l.MaLoai).Select(p => p.MaPhong).ToList();
+            sb.Append("- ").Append(l.TenLoai).Append(" (").Append(cua.Count).AppendLine(" phòng bán được):");
+            var dong = banTheoDem.Select(b => (b.Dem, Gia: l.DonGia, Trong: cua.Count(p => !b.Bi.Contains(p)))).ToList();
+            for (var i = 0; i < dong.Count;)
+            {
+                var j = i;
+                while (j + 1 < dong.Count && dong[j + 1].Gia == dong[i].Gia && dong[j + 1].Trong == dong[i].Trong) j++;
+                var dau = dong[i].Dem; var cuoi = dong[j].Dem;
+                var ngay = i == j ? $"{dau:dd/MM} {ChatbotFormat.ThuNgan(dau.DayOfWeek)}"
+                                  : $"{dau:dd/MM} {ChatbotFormat.ThuNgan(dau.DayOfWeek)} đến {cuoi:dd/MM} {ChatbotFormat.ThuNgan(cuoi.DayOfWeek)}";
+                sb.Append("  ").Append(ngay).Append(": ").Append(ChatbotFormat.Tien(dong[i].Gia)).Append(", còn ").Append(dong[i].Trong).AppendLine();
+                i = j + 1;
+            }
+        }
+        return sb.ToString();
+    }
+
+    private async Task<string> DichVuAsync()
+    {
+        var sb = new StringBuilder();
+        var dichVus = await _context.DichVus.AsNoTracking().Where(x => x.HoatDong).OrderBy(x => x.TenDV).Take(40).ToListAsync();
+        if (dichVus.Count > 0)
+        {
+            sb.AppendLine().AppendLine("DỊCH VỤ ĐANG PHỤC VỤ:");
+            foreach (var d in dichVus) sb.Append("- ").Append(d.TenDV).Append(": ").Append(ChatbotFormat.Tien(d.GiaDV)).Append('/').AppendLine(d.DonViTinh);
+        }
+
+        return sb.ToString();
+    }
+
+    private async Task<string> KhuyenMaiAsync(DateOnly homNay)
+    {
+        var khuyenMais = await _context.KhuyenMais.AsNoTracking()
+            .Where(x => !x.TamNgung && x.NgayBatDau <= homNay && x.NgayKetThuc >= homNay).OrderBy(x => x.NgayKetThuc).Take(10).ToListAsync();
+        if (khuyenMais.Count == 0) return "\nKHUYẾN MÃI: hiện chưa có chương trình khuyến mãi nào đang chạy.\n";
+        var sb = new StringBuilder();
+        sb.AppendLine().AppendLine("KHUYẾN MÃI ĐANG CHẠY (mỗi đặt phòng áp dụng tối đa 3 chương trình):");
+        foreach (var k in khuyenMais) sb.Append("- ").AppendLine(ChatbotFormat.MoTaKhuyenMai(k));
+        return sb.ToString();
+    }
+}

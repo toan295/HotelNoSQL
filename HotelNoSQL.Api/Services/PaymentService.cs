@@ -1,0 +1,253 @@
+using HotelNoSQL.Api.DTOs.Payments;
+using HotelNoSQL.Api.Middlewares;
+using HotelNoSQL.Api.Services.Payments;
+using HotelNoSQL.Domain;
+using HotelNoSQL.Domain.Enums;
+using HotelNoSQL.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+
+namespace HotelNoSQL.Api.Services;
+
+public partial class PaymentService : IPaymentService
+{
+    private readonly HotelNoSQLDbContext _context;
+    private readonly PaymentOptions _options;
+    private readonly ILogger<PaymentService> _logger;
+
+    public PaymentService(HotelNoSQLDbContext context, IOptions<PaymentOptions> options, ILogger<PaymentService> logger)
+    {
+        _context = context;
+        _options = options.Value;
+        _logger = logger;
+    }
+
+    public async Task<TransferDto> CreateTransferAsync(CreateTransferRequest request, CurrentUser user)
+    {
+        if (!EnumParser.TryParse<LoaiThamChieuThanhToan>(request.LoaiThamChieu, out var loai))
+            throw new ApiException(StatusCodes.Status400BadRequest, "LOAI_THAM_CHIEU_KHONG_HOP_LE", "loaiThamChieu chỉ chấp nhận: DAT_COC, HOA_DON.", "loaiThamChieu");
+
+        if (!_options.BankDaCauHinh && !_options.DemoMode)
+            throw new ApiException(StatusCodes.Status503ServiceUnavailable, "NGAN_HANG_CHUA_CAU_HINH",
+                "Hiện chưa thể thanh toán bằng chuyển khoản trực tuyến. Vui lòng liên hệ khách sạn (hotline 1900 0001) để được hỗ trợ.");
+
+        var maThamChieu = request.MaThamChieu?.Trim() ?? string.Empty;
+        if (maThamChieu.Length == 0)
+            throw new ApiException(StatusCodes.Status400BadRequest, "THIEU_MA_THAM_CHIEU", "Thiếu mã phiếu đặt phòng / mã hóa đơn.", "maThamChieu");
+
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+
+        decimal soTien;
+        string? maNVThuNgan = null;
+        if (loai == LoaiThamChieuThanhToan.DAT_COC)
+        {
+            var phieu = await _context.PhieuDatPhongs.AsNoTracking().FirstOrDefaultAsync(x => x.MaPhieuDat == maThamChieu)
+                ?? throw new ApiException(StatusCodes.Status404NotFound, "KHONG_TIM_THAY_DAT_PHONG", "Không tìm thấy phiếu đặt phòng.");
+            if (user.LaKhachHang && user.MaKhach != phieu.MaKhach)
+                throw new ApiException(StatusCodes.Status403Forbidden, "KHONG_CO_QUYEN_TRUY_CAP", "Bạn không có quyền thanh toán cho phiếu đặt phòng này.");
+            if (phieu.TrangThai != TrangThaiPhieuDat.CHO_XAC_NHAN)
+                throw new ApiException(StatusCodes.Status409Conflict, "TRANG_THAI_KHONG_HOP_LE",
+                    $"Chỉ thanh toán đặt cọc được khi phiếu đang chờ xác nhận (hiện tại: {phieu.TrangThai}).");
+            if (phieu.TienCoc <= 0)
+                throw new ApiException(StatusCodes.Status409Conflict, "KHONG_CAN_DAT_COC", "Phiếu đặt phòng này không yêu cầu tiền cọc.");
+            if (phieu.NgayDonDuKien < DateOnly.FromDateTime(DateTime.Now))
+                throw new ApiException(StatusCodes.Status409Conflict, "PHIEU_QUA_NGAY_DON",
+                    $"Đơn đặt phòng này đã quá ngày nhận phòng ({phieu.NgayDonDuKien:dd/MM/yyyy}) nên không thể đặt cọc nữa. Vui lòng đặt lại với ngày khác.");
+            var hetPhong = await RoomAvailability.GiuPhongKhiDatCocAsync(_context, phieu, chiKiemTra: true);
+            if (hetPhong is not null)
+                throw new ApiException(StatusCodes.Status409Conflict, "ROOM_NOT_AVAILABLE",
+                    hetPhong.Replace(" Phiếu này chưa được xác nhận.", "") + " Vui lòng đặt lại với ngày hoặc loại phòng khác.");
+
+            soTien = phieu.TienCoc;
+        }
+        else
+        {
+            if (user.LaKhachHang || string.IsNullOrEmpty(user.MaNV))
+                throw new ApiException(StatusCodes.Status403Forbidden, "KHONG_CO_QUYEN_TRUY_CAP", "Chỉ nhân viên mới tạo được yêu cầu thanh toán hóa đơn.");
+
+            var hoaDon = await _context.HoaDons.AsNoTracking().FirstOrDefaultAsync(x => x.MaHD == maThamChieu)
+                ?? throw new ApiException(StatusCodes.Status404NotFound, "KHONG_TIM_THAY_HOA_DON", "Không tìm thấy hóa đơn.");
+            var daThu = await _context.ChiTietThanhToans.Where(x => x.MaHD == maThamChieu).SumAsync(x => (decimal?)x.SoTien) ?? 0;
+            var conNo = hoaDon.TongTien - daThu;
+            if (conNo <= 0)
+                throw new ApiException(StatusCodes.Status409Conflict, "HOA_DON_DA_THANH_TOAN", "Hóa đơn này đã được thanh toán đủ.");
+
+            soTien = request.SoTien ?? conNo;
+            if (soTien <= 0 || soTien > conNo)
+                throw new ApiException(StatusCodes.Status400BadRequest, "SO_TIEN_KHONG_HOP_LE",
+                    $"Số tiền chuyển khoản phải lớn hơn 0 và không vượt số còn nợ ({Math.Round(conNo, 0):N0} VNĐ).", "soTien");
+
+            maNVThuNgan = user.MaNV;
+        }
+
+        var bayGio = DateTime.Now;
+
+        var dangCho = await _context.GiaoDichChuyenKhoans
+            .Where(x => x.LoaiThamChieu == loai && x.MaThamChieu == maThamChieu && x.TrangThai == TrangThaiGiaoDichChuyenKhoan.CHO_THANH_TOAN)
+            .ToListAsync();
+
+        GiaoDichChuyenKhoan? taiSuDung = null;
+        foreach (var cu in dangCho)
+        {
+            if (cu.HanThanhToan <= bayGio)
+                cu.TrangThai = TrangThaiGiaoDichChuyenKhoan.HET_HAN;
+            else if (cu.SoTien == soTien && cu.MaTaiKhoanTao == user.TenDN && taiSuDung is null)
+                taiSuDung = cu;
+            else
+                cu.TrangThai = TrangThaiGiaoDichChuyenKhoan.DA_HUY;
+        }
+
+        var giaoDich = taiSuDung;
+        if (giaoDich is null)
+        {
+            var tienTo = $"GD{bayGio:yyyyMMdd}-";
+            var maGiaoDich = await MaCodeGenerator.GenerateNextAsync(_context,
+                _context.GiaoDichChuyenKhoans.Where(x => x.MaGiaoDich.StartsWith(tienTo)).Select(x => x.MaGiaoDich), tienTo, 4);
+
+            giaoDich = new GiaoDichChuyenKhoan
+            {
+                MaGiaoDich = maGiaoDich,
+                LoaiThamChieu = loai,
+                MaThamChieu = maThamChieu,
+                SoTien = soTien,
+                NoiDungChuyenKhoan = $"HotelNoSQL {maGiaoDich.Replace("-", string.Empty)}",
+                TrangThai = TrangThaiGiaoDichChuyenKhoan.CHO_THANH_TOAN,
+                NgayTao = bayGio,
+                HanThanhToan = bayGio.AddMinutes(Math.Max(1, _options.TransferExpiryMinutes)),
+                MaTaiKhoanTao = user.TenDN,
+                MaNVThuNgan = maNVThuNgan
+            };
+            _context.GiaoDichChuyenKhoans.Add(giaoDich);
+        }
+
+        try
+        {
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+        }
+        catch (DbUpdateException)
+        {
+            throw new ApiException(StatusCodes.Status409Conflict, "XUNG_DOT_DU_LIEU", "Có xung đột dữ liệu khi tạo yêu cầu chuyển khoản, vui lòng thử lại.");
+        }
+
+        return ToDto(giaoDich);
+    }
+
+    public async Task<TransferDto> GetTransferAsync(string maGiaoDich, CurrentUser user)
+    {
+        var giaoDich = await TimGiaoDichAsync(maGiaoDich);
+        KiemTraQuyenXem(giaoDich, user);
+        await CapNhatHetHanAsync(giaoDich);
+        return ToDto(giaoDich);
+    }
+
+    public async Task<TransferDto> SimulatePaidAsync(string maGiaoDich, CurrentUser user)
+    {
+        if (!_options.DemoMode)
+            throw new ApiException(StatusCodes.Status403Forbidden, "CHE_DO_THU_NGHIEM_TAT", "Chức năng giả lập chuyển khoản chỉ có ở chế độ thử nghiệm.");
+
+        var giaoDich = await TimGiaoDichAsync(maGiaoDich);
+        KiemTraQuyenXem(giaoDich, user);
+        await CapNhatHetHanAsync(giaoDich);
+        if (giaoDich.TrangThai != TrangThaiGiaoDichChuyenKhoan.CHO_THANH_TOAN)
+            throw new ApiException(StatusCodes.Status409Conflict, "GIAO_DICH_KHONG_CON_CHO", $"Giao dịch không còn ở trạng thái chờ thanh toán (hiện tại: {giaoDich.TrangThai}).");
+
+        await XuLyWebhookDaXacThucAsync(new BankNotificationRequest
+        {
+            MaGiaoDichNganHang = $"DEMO-{giaoDich.MaGiaoDich}",
+            SoTaiKhoanNhan = _options.BankHieuLuc().AccountNumber,
+            SoTien = giaoDich.SoTien,
+            NoiDung = giaoDich.NoiDungChuyenKhoan,
+            ThoiGian = DateTime.Now
+        });
+
+        _context.ChangeTracker.Clear();
+        return ToDto(await TimGiaoDichAsync(maGiaoDich));
+    }
+
+    public async Task<TransferDto> CancelTransferAsync(string maGiaoDich, CurrentUser user)
+    {
+        var giaoDich = await TimGiaoDichAsync(maGiaoDich);
+        KiemTraQuyenXem(giaoDich, user);
+        await CapNhatHetHanAsync(giaoDich);
+
+        if (giaoDich.TrangThai == TrangThaiGiaoDichChuyenKhoan.THANH_CONG)
+            throw new ApiException(StatusCodes.Status409Conflict, "GIAO_DICH_DA_THANH_TOAN", "Giao dịch đã thanh toán thành công, không thể hủy.");
+
+        if (giaoDich.TrangThai == TrangThaiGiaoDichChuyenKhoan.CHO_THANH_TOAN)
+        {
+            giaoDich.TrangThai = TrangThaiGiaoDichChuyenKhoan.DA_HUY;
+            await _context.SaveChangesAsync();
+        }
+
+        return ToDto(giaoDich);
+    }
+
+    public async Task<List<TransferDto>> ListPendingForReferenceAsync(string loaiThamChieu, string maThamChieu)
+    {
+        if (!EnumParser.TryParse<LoaiThamChieuThanhToan>(loaiThamChieu, out var loai))
+            throw new ApiException(StatusCodes.Status400BadRequest, "LOAI_THAM_CHIEU_KHONG_HOP_LE", "loaiThamChieu chỉ chấp nhận: HOA_DON, DAT_COC.", "loaiThamChieu");
+        var bayGio = DateTime.Now;
+        await _context.GiaoDichChuyenKhoans
+            .Where(x => x.TrangThai == TrangThaiGiaoDichChuyenKhoan.CHO_THANH_TOAN && x.HanThanhToan <= bayGio)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.TrangThai, TrangThaiGiaoDichChuyenKhoan.HET_HAN));
+        var ds = await _context.GiaoDichChuyenKhoans.AsNoTracking()
+            .Where(x => x.LoaiThamChieu == loai && x.MaThamChieu == maThamChieu && x.TrangThai == TrangThaiGiaoDichChuyenKhoan.CHO_THANH_TOAN)
+            .OrderByDescending(x => x.NgayTao).ToListAsync();
+        return ds.Select(x => ToDto(x, kemQr: true)).ToList();
+    }
+
+    private async Task<GiaoDichChuyenKhoan> TimGiaoDichAsync(string maGiaoDich)
+        => await _context.GiaoDichChuyenKhoans.FirstOrDefaultAsync(x => x.MaGiaoDich == maGiaoDich)
+            ?? throw new ApiException(StatusCodes.Status404NotFound, "KHONG_TIM_THAY_GIAO_DICH", "Không tìm thấy giao dịch chuyển khoản.");
+
+    private static void KiemTraQuyenXem(GiaoDichChuyenKhoan giaoDich, CurrentUser user)
+    {
+        if (user.LaKhachHang && giaoDich.MaTaiKhoanTao != user.TenDN)
+            throw new ApiException(StatusCodes.Status403Forbidden, "KHONG_CO_QUYEN_TRUY_CAP", "Bạn không có quyền xem giao dịch này.");
+    }
+
+    private async Task CapNhatHetHanAsync(GiaoDichChuyenKhoan giaoDich)
+    {
+        if (giaoDich.TrangThai == TrangThaiGiaoDichChuyenKhoan.CHO_THANH_TOAN && giaoDich.HanThanhToan <= DateTime.Now)
+        {
+            giaoDich.TrangThai = TrangThaiGiaoDichChuyenKhoan.HET_HAN;
+            await _context.SaveChangesAsync();
+        }
+    }
+
+    private TransferDto ToDto(GiaoDichChuyenKhoan x, bool kemQr = true)
+    {
+        var dangCho = x.TrangThai == TrangThaiGiaoDichChuyenKhoan.CHO_THANH_TOAN;
+        var dto = new TransferDto
+        {
+            MaGiaoDich = x.MaGiaoDich,
+            LoaiThamChieu = x.LoaiThamChieu.ToString(),
+            MaThamChieu = x.MaThamChieu,
+            SoTien = x.SoTien,
+            NoiDungChuyenKhoan = x.NoiDungChuyenKhoan,
+            TrangThai = x.TrangThai.ToString(),
+            NgayTao = x.NgayTao,
+            HanThanhToan = x.HanThanhToan,
+            NgayThanhToan = x.NgayThanhToan,
+            MaGiaoDichNganHang = x.MaGiaoDichNganHang,
+            SoGiayConLai = dangCho ? Math.Max(0, (int)Math.Ceiling((x.HanThanhToan - DateTime.Now).TotalSeconds)) : 0,
+            NganHang = new BankAccountDto
+            {
+                TenNganHang = _options.BankHieuLuc().BankName,
+                SoTaiKhoan = _options.BankHieuLuc().AccountNumber,
+                TenChuTaiKhoan = _options.BankHieuLuc().AccountName
+            },
+            CheDoThuNghiem = _options.DemoMode,
+            DungTaiKhoanMau = _options.DemoMode && !_options.BankDaCauHinh
+        };
+
+        if (dangCho && kemQr)
+        {
+            dto.QrPayload = VietQrBuilder.BuildPayload(_options.BankHieuLuc().BankBin, _options.BankHieuLuc().AccountNumber, x.SoTien, x.NoiDungChuyenKhoan);
+            dto.QrPngBase64 = Convert.ToBase64String(VietQrBuilder.RenderPng(dto.QrPayload));
+        }
+
+        return dto;
+    }
+}
