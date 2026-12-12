@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<TestSequence>
+  <Test Name="HotelNoSQL.Clients.SystemTests.RoleWorkflowClientTests.QuanLyDatPhong_LeTanXacNhanCocTienMat_QuanLyChiXem" DisplayName="HotelNoSQL.Clients.SystemTests.RoleWorkflowClientTests.QuanLyDatPhong_LeTanXacNhanCocTienMat_QuanLyChiXem" Source="C:\Users\Le Nguyen Gia Quan\.codex\visualizations\2026\12\10\01a25f06-0926-7bc1-8159-e54f76982c68\verify-src\HotelNoSQL.Clients.SystemTests\bin\Debug\net8.0-windows\HotelNoSQL.Clients.SystemTests.dll" Completed="False" />
+</TestSequence>

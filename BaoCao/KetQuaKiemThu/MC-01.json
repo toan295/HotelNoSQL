@@ -1,0 +1,17 @@
+{
+  "time": "2026-12-10T15:23:54+07:00",
+  "items": [
+    {
+      "code": "MC-01",
+      "tool": "Docker Compose",
+      "query": "docker compose ps --all",
+      "data": "NAME                   IMAGE                                                  STATUS\nhotel-cassandra        cassandra:4.1                                          Up 20 minutes (healthy)\nhotel-cassandra-init   cassandra:4.1                                          Exited (0) 20 minutes ago\nhotel-elasticsearch    docker.elastic.co/elasticsearch/elasticsearch:8.15.3   Up 20 minutes (healthy)\nhotel-es-init          curlimages/curl:8.10.1                                 Exited (0) 20 minutes ago\nhotel-mongodb          mongo:7                                                Up 20 minutes (healthy)\nhotel-redis            redis:7-alpine                                         Up 20 minutes (healthy)"
+    },
+    {
+      "code": "SQL",
+      "tool": "sqlcmd",
+      "query": "SELECT SERVERPROPERTY('ProductVersion'), SERVERPROPERTY('Edition'); SELECT name,state_desc FROM sys.databases WHERE name = 'HotelNoSQL_QuanLyKhachSan';",
+      "data": "16.0.1230.4 Express Edition (64-bit)\nHotelNoSQL_QuanLyKhachSan ONLINE"
+    }
+  ]
+}

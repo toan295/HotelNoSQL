@@ -1,0 +1,33 @@
+{
+  "time": "2026-12-10T15:28:05+07:00",
+  "items": [
+    {
+      "code": "DE-03 / Q-06 / TC-03",
+      "tool": "API + redis-cli",
+      "query": "POST /bookings → GET /bookings/{mã}/hold\nTTL hold:{mã}; GET hold:{mã}; ZSCORE holds:expiry {mã}\nXác nhận cọc tiền mặt mô phỏng và truy vấn lại",
+      "data": {
+        "created": 201,
+        "booking": "BK20261223-0001",
+        "status": "CHO_XAC_NHAN",
+        "dateIn": "2026-12-23",
+        "dateOut": "2026-12-24",
+        "holdAPI": {
+          "HTTP": 200
+        },
+        "TTL": "1800",
+        "GET": {
+          "maKhach": "KH01",
+          "createdAt": "2026-12-10T15:28:04.5795559+07:00",
+          "expiresAt": "2026-12-10T15:58:04.6878182+07:00"
+        },
+        "ZSCORE": "1796893084",
+        "confirm_deposit": {
+          "HTTP": 200
+        },
+        "TTL_after": "-2",
+        "ZSCORE_after": "nil",
+        "status_after": "DA_XAC_NHAN"
+      }
+    }
+  ]
+}

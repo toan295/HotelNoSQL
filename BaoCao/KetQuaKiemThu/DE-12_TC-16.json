@@ -1,0 +1,11 @@
+{
+  "time": "2026-12-10T15:28:06+07:00",
+  "items": [
+    {
+      "code": "DE-12 / TC-16",
+      "tool": "API",
+      "query": "GET /api/system/nosql-health",
+      "data": "Lỗi khi chạy: 'list' object has no attribute 'get'"
+    }
+  ]
+}

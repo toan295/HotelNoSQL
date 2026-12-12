@@ -1,0 +1,54 @@
+{
+  "time": "2026-12-10T15:24:06+07:00",
+  "items": [
+    {
+      "code": "Q-11",
+      "tool": "mongosh · hotel_nosql",
+      "query": "db.reviews.aggregate([{$match:{status:\"visible\"}},{$group:{_id:\"$roomTypeId\",avg:{$avg:\"$rating\"},total:{$sum:1}}},{$sort:{_id:1}}]).toArray()",
+      "data": [
+        {
+          "_id": "LP01",
+          "avg": 4,
+          "total": 10
+        },
+        {
+          "_id": "LP02",
+          "avg": 4,
+          "total": 10
+        },
+        {
+          "_id": "LP03",
+          "avg": 4.1,
+          "total": 10
+        },
+        {
+          "_id": "LP04",
+          "avg": 3.9,
+          "total": 10
+        }
+      ]
+    },
+    {
+      "code": "Q-12",
+      "tool": "mongosh · hotel_nosql",
+      "query": "db.reviews.aggregate([{$match:{roomTypeId:\"LP01\",status:\"visible\"}},{$group:{_id:\"$rating\",count:{$sum:1},cleanliness:{$avg:\"$criteria.cleanliness\"}}},{$sort:{_id:-1}}]).toArray()",
+      "data": [
+        {
+          "_id": 5,
+          "count": 3,
+          "cleanliness": 5
+        },
+        {
+          "_id": 4,
+          "count": 4,
+          "cleanliness": 5
+        },
+        {
+          "_id": 3,
+          "count": 3,
+          "cleanliness": 4
+        }
+      ]
+    }
+  ]
+}

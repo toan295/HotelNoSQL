@@ -1,0 +1,29 @@
+{
+  "time": "2026-12-10T15:31:37+07:00",
+  "items": [
+    {
+      "code": "MC-06",
+      "tool": "MongoDB Database Tools",
+      "query": "mongoexport / mongoimport; mongodump / mongorestore --nsFrom hotel_nosql.faqs --nsTo <db thử nghiệm>.faqs; đếm document",
+      "data": {
+        "source_count": 26,
+        "destination_database_names": [
+          "hotel_mc_import_ad545d7",
+          "hotel_mc_restore_ad545d7"
+        ],
+        "before": {
+          "json_import": 0,
+          "bson_restore": 0
+        },
+        "after": {
+          "json_import": 26,
+          "bson_restore": 26
+        },
+        "mongoexport": "exit 0",
+        "mongoimport": "exit 0",
+        "mongodump": "exit 0",
+        "mongorestore": "exit 0"
+      }
+    }
+  ]
+}

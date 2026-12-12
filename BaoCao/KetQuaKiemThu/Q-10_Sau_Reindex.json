@@ -1,0 +1,39 @@
+{
+  "time": "2026-12-10T15:31:43+07:00",
+  "items": [
+    {
+      "code": "Q-10",
+      "tool": "Elasticsearch HTTP",
+      "query": "GET /roomtypes_idx/_count",
+      "data": {
+        "HTTP": 200,
+        "result": {
+          "count": 4,
+          "_shards": {
+            "total": 1,
+            "successful": 1,
+            "skipped": 0,
+            "failed": 0
+          }
+        }
+      }
+    },
+    {
+      "code": "Q-10",
+      "tool": "Elasticsearch HTTP",
+      "query": "GET /guests_idx/_count",
+      "data": {
+        "HTTP": 200,
+        "result": {
+          "count": 19,
+          "_shards": {
+            "total": 1,
+            "successful": 1,
+            "skipped": 0,
+            "failed": 0
+          }
+        }
+      }
+    }
+  ]
+}

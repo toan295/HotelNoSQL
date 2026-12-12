@@ -1,0 +1,20 @@
+{
+  "time": "2026-12-10T15:40:34+07:00",
+  "items": [
+    {
+      "code": "TC-06",
+      "tool": "API + mongosh",
+      "query": "Lùi createdAt đúng 1 đánh giá thử đến 8 ngày tuổi; PUT; hoàn nguyên createdAt",
+      "data": {
+        "id": "6b1a637182225837bd618e91",
+        "fixture_age_days": 8,
+        "adjust": 1,
+        "PUT": {
+          "HTTP": 409,
+          "error": "HET_HAN_SUA_DANH_GIA"
+        },
+        "restore_original_date": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "time": "2026-12-10T15:24:09+07:00",
+  "items": [
+    {
+      "code": "Q-21",
+      "tool": "Elasticsearch HTTP",
+      "query": "GET /roomtypes_idx/_mapping",
+      "data": {
+        "HTTP": 200,
+        "result": {
+          "type": "text",
+          "fields": {
+            "suggest": {
+              "type": "text",
+              "analyzer": "vi_suggest",
+              "search_analyzer": "vi_fold"
+            }
+          },
+          "analyzer": "vi_fold"
+        }
+      }
+    },
+    {
+      "code": "Q-21",
+      "tool": "Elasticsearch HTTP",
+      "query": "POST /roomtypes_idx/_analyze\n{\"analyzer\": \"vi_fold\",\"text\": \"Phòng Đẹp\"}",
+      "data": {
+        "HTTP": 200,
+        "result": [
+          {
+            "token": "phong",
+            "start_offset": 0,
+            "end_offset": 5,
+            "type": "<ALPHANUM>",
+            "position": 0
+          },
+          {
+            "token": "dep",
+            "start_offset": 6,
+            "end_offset": 9,
+            "type": "<ALPHANUM>",
+            "position": 1
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "time": "2026-12-10T15:40:32+07:00",
+  "items": [
+    {
+      "code": "TC-02 / TC-03 / Q-15",
+      "tool": "API + redis-cli",
+      "query": "availability hai lần; tạo phiếu mới; xác nhận key bị vô hiệu. Dời score Redis của hai phiếu thử qua hạn; worker xử lý với và chưa có QR.",
+      "data": {
+        "TC-02": {
+          "before": "1",
+          "after_booking": "0",
+          "headers": [
+            "MISS",
+            "HIT"
+          ],
+          "invalid": 400
+        },
+        "booking_no_qr": "BK20261229-0001",
+        "booking_with_qr": "BK20261225-0001",
+        "QR transaction": {
+          "HTTP": 201,
+          "status": "CHO_THANH_TOAN",
+          "remaining_seconds": 900,
+          "payment_demo_mode": true
+        },
+        "expedited_due_score": 1796892022,
+        "original_scores": {
+          "BK20261229-0001": "1796893822",
+          "BK20261225-0001": "1796893490"
+        },
+        "Q-15 before worker": [
+          "BK20261225-0001",
+          "BK20261229-0001"
+        ],
+        "no_qr_after": "DA_HUY",
+        "no_qr_TTL": "-2",
+        "qr_after": "CHO_XAC_NHAN",
+        "qr_score_after": "1796892928",
+        "already_paid_status": "DA_XAC_NHAN",
+        "already_paid_TTL": "-2"
+      }
+    }
+  ]
+}

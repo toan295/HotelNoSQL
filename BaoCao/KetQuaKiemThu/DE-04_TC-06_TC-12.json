@@ -1,0 +1,85 @@
+{
+  "time": "2026-12-10T15:31:47+07:00",
+  "items": [
+    {
+      "code": "DE-04 / TC-06 / TC-12",
+      "tool": "API + MongoDB + Cassandra",
+      "query": "Đặt phòng hôm nay, xác nhận cọc tiền mặt mô phỏng, nhận và trả phòng; tạo đánh giá, thử trùng và rating ngoài phạm vi",
+      "data": {
+        "booking": "BK20261210-0002",
+        "POST booking": {
+          "HTTP": 201
+        },
+        "deposit": {
+          "HTTP": 200
+        },
+        "GET check-in-info": {
+          "HTTP": 200
+        },
+        "infoKeys": [
+          "maPhieuDat",
+          "trangThai",
+          "maKhach",
+          "hoTenKhach",
+          "soDTKhach",
+          "cccdDaCo",
+          "thieuCccd",
+          "loaiDatPhong",
+          "ngayDonDuKien",
+          "ngayTraDuKien",
+          "soDem",
+          "homNay",
+          "thoiDiem",
+          "tongTienDuKien",
+          "tienCoc",
+          "daThuCoc",
+          "conLaiDuKien",
+          "soKhachDiCung",
+          "maPhieuNhan",
+          "nhanDuoc",
+          "lyDoKhongNhanDuoc",
+          "canhBao",
+          "phong"
+        ],
+        "rooms": [
+          "P102"
+        ],
+        "POST check-in": {
+          "HTTP": 201
+        },
+        "resultKeys": [
+          "maPhieuNhan",
+          "maPhieuDat",
+          "trangThaiPhieuDat",
+          "ngayNhan",
+          "nguoiThucHien",
+          "phongDaNhan"
+        ],
+        "stay": "CI20261210-0001",
+        "GET check-out-info": {
+          "HTTP": 200
+        },
+        "POST check-out": {
+          "HTTP": 200
+        },
+        "invalid_rating": {
+          "HTTP": 400,
+          "error": "RATING_KHONG_HOP_LE"
+        },
+        "create_review": {
+          "HTTP": 201
+        },
+        "duplicate": {
+          "HTTP": 409,
+          "error": "DANH_GIA_DA_TON_TAI"
+        },
+        "MongoDB": {
+          "roomTypeId": "LP01",
+          "rating": 5,
+          "status": "visible"
+        },
+        "Cassandra stay count": 1
+      }
+    }
+  ]
+}

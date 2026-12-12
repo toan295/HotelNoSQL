@@ -1,0 +1,28 @@
+{
+  "time": "2026-12-10T15:31:34+07:00",
+  "items": [
+    {
+      "code": "MC-06 / TC-08",
+      "tool": "API + mongosh",
+      "query": "POST /api/v1/faqs/import-from-sql (2 lần), db.faqs.countDocuments() trước/sau",
+      "data": {
+        "before": 8,
+        "first": {
+          "HTTP": 200,
+          "data": {
+            "imported": 18,
+            "skipped": 0
+          }
+        },
+        "second": {
+          "HTTP": 200,
+          "data": {
+            "imported": 0,
+            "skipped": 18
+          }
+        },
+        "after": 26
+      }
+    }
+  ]
+}

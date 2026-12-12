@@ -1,0 +1,29 @@
+{
+  "time": "2026-12-10T15:28:12+07:00",
+  "items": [
+    {
+      "code": "DE-05 / TC-07",
+      "tool": "API + mongosh",
+      "query": "Ẩn/hiện đánh giá seed qua PATCH /reviews/{id}/status; GET stats công khai; kiểm tra trạng thái MongoDB",
+      "data": {
+        "seed": "SEED-0004",
+        "count_before": 10,
+        "PATCH hidden": {
+          "HTTP": 200
+        },
+        "count_hidden": 9,
+        "MongoDB": {
+          "status": "hidden"
+        },
+        "GET admin filtered": {
+          "HTTP": 200
+        },
+        "admin_found": true,
+        "PATCH visible": {
+          "HTTP": 200
+        },
+        "count_restored": 10
+      }
+    }
+  ]
+}

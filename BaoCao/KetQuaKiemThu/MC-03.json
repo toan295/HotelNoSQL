@@ -1,0 +1,24 @@
+{
+  "time": "2026-12-10T15:23:58+07:00",
+  "items": [
+    {
+      "code": "MC-03",
+      "tool": "redis-cli",
+      "query": "DBSIZE\nTYPE lb:roomtype:202611\nZCARD lb:roomtype:202611\nZRANGE lb:roomtype:202611 0 -1 WITHSCORES\nTTL lb:roomtype:202611\nCONFIG GET appendonly save",
+      "data": [
+        "0",
+        "none",
+        "0",
+        "(rỗng)",
+        "-2",
+        "appendonly\nyes\nsave\n60 1000"
+      ]
+    },
+    {
+      "code": "REDIS",
+      "tool": "redis-cli",
+      "query": "INFO server  [redis_version]",
+      "data": "7.4.12"
+    }
+  ]
+}

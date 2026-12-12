@@ -1,0 +1,11 @@
+{
+  "attempts": [
+    {
+      "url": "https://localhost:7226/Home/Search?q=delux&maxPrice=3000000&soKhach=2&debug=1",
+      "http": 200,
+      "engineLabel": "Kết quả từ: Elasticsearch",
+      "deluxe": true
+    }
+  ],
+  "captured": true
+}

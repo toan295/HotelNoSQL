@@ -1,0 +1,41 @@
+{
+  "time": "2026-12-10T15:28:16+07:00",
+  "items": [
+    {
+      "code": "DE-11 / TC-15",
+      "tool": "API + SQL + Elasticsearch",
+      "query": "PUT mô tả LP03; kiểm tra SearchOutbox và document; POST /search/reindex?type=roomtypes; trả lại mô tả",
+      "data": {
+        "PUT": {
+          "HTTP": 200
+        },
+        "before": {
+          "count": 0,
+          "_shards": {
+            "total": 1,
+            "successful": 1,
+            "skipped": 0,
+            "failed": 0
+          }
+        },
+        "index_contains_marker": true,
+        "outbox": "ROOMTYPE LP03 UPSERT processed",
+        "reindex": {
+          "HTTP": 200
+        },
+        "after": {
+          "count": 0,
+          "_shards": {
+            "total": 1,
+            "successful": 1,
+            "skipped": 0,
+            "failed": 0
+          }
+        },
+        "rollback": {
+          "HTTP": 200
+        }
+      }
+    }
+  ]
+}

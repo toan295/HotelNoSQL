@@ -1,0 +1,15 @@
+{
+  "time": "2026-12-10T15:31:37+07:00",
+  "items": [
+    {
+      "code": "MC-06",
+      "tool": "redis-cli",
+      "query": "CONFIG GET appendonly save; ZADD/EXPIRE ở DB 14; DUMP/PTTL → RESTORE vào DB 15; ZCARD và TTL trước/sau",
+      "data": {
+        "key": "lb:roomtype:202611:mc:a24b41",
+        "configuration": "appendonly\nyes\nsave\n60 1000",
+        "before_restore_cardinality__after_cardinality__ttl_seconds__status__members": "0\n4\n34560000\nOK\nLP04\n5\nLP03\n8\nLP01\n12\nLP02\n19"
+      }
+    }
+  ]
+}

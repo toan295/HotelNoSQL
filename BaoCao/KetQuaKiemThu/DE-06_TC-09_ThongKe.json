@@ -1,0 +1,47 @@
+{
+  "time": "2026-12-10T15:31:32+07:00",
+  "items": [
+    {
+      "code": "DE-06 / TC-09",
+      "tool": "API + mongosh",
+      "query": "Cập nhật mục bàn giao chưa giải quyết → đã giải quyết; kiểm tra tác giả và thống kê",
+      "data": {
+        "PUT open": {
+          "HTTP": 200
+        },
+        "stats before": {
+          "shiftCounts": {
+            "SANG": 0,
+            "CHIEU": 1,
+            "DEM": 0
+          },
+          "unresolvedIssues": 1,
+          "totalIssues": 1
+        },
+        "PUT resolved": {
+          "HTTP": 200
+        },
+        "stats after": {
+          "shiftCounts": {
+            "SANG": 0,
+            "CHIEU": 1,
+            "DEM": 0
+          },
+          "unresolvedIssues": 0,
+          "totalIssues": 1
+        },
+        "MongoDB": {
+          "shift": "CHIEU",
+          "authorUserName": "quanly",
+          "issues": [
+            {
+              "room": "102",
+              "description": "Kiểm tra bàn giao",
+              "resolved": true
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
